@@ -3,575 +3,610 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Y性代数·不止Y数 | 官方学术研讨社团门户</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📐</text></svg>">
-  <!-- Fonts -->
+  <title>Y性代数·不止Y数 | 学术研讨社团门户</title>
+  <link rel="icon" type="image/png" href="/assets/club-emblem.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Noto+Serif+SC:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="/style.css">
 </head>
-<body class="bg-slate-950 text-slate-100 antialiased selection:bg-indigo-500 selection:text-white">
+<body>
 
-  <!-- Background Decorative Grid & Glow -->
-  <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-    <div class="absolute -top-40 -left-40 w-96 h-96 bg-indigo-600/20 rounded-full blur-3xl animate-pulse"></div>
-    <div class="absolute top-1/3 -right-40 w-96 h-96 bg-purple-600/20 rounded-full blur-3xl"></div>
-    <div class="absolute -bottom-40 left-1/3 w-96 h-96 bg-cyan-600/15 rounded-full blur-3xl"></div>
+  <!-- Non-interactive Ambient Background -->
+  <div class="bg-ambient" aria-hidden="true">
+    <div class="bg-orb bg-orb-1"></div>
+    <div class="bg-orb bg-orb-2"></div>
+    <div class="bg-orb bg-orb-3"></div>
     <div class="matrix-grid-overlay"></div>
   </div>
 
-  <!-- Top Announcement Bar: Canva & Version Info -->
-  <div class="relative z-50 bg-gradient-to-r from-indigo-900/90 via-purple-900/90 to-slate-900/90 border-b border-indigo-500/30 px-4 py-2 text-xs text-center text-indigo-200 flex flex-wrap items-center justify-center gap-3">
-    <span class="px-2 py-0.5 rounded bg-indigo-500/30 text-white font-mono font-semibold">Beta 0.2.3</span>
-    <span>✨ 已深度对接 Canva 官方设计套件（含原稿 14 页展示、新版招新海报、三大学校四大学院架构）</span>
-    <a href="https://www.canva.com/d/SoTA5LTm6nnC3Fp" target="_blank" class="text-white underline font-semibold hover:text-indigo-300 flex items-center gap-1">
-      <span>打开 Canva 官方全屏原稿 (24/7在线)</span>
-      <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
-    </a>
+  <!-- Authentic Club Bulletin Ticker (from Canva Slide 3) -->
+  <div class="top-ticker">
+    <div class="top-ticker-inner">
+      <span class="ticker-badge font-mono">Beta 0.2.3</span>
+      <span>社团快讯：月亮照常升起 · 王教授以优异成绩决胜男子10000米比赛 · 欢迎通过电子邮箱注册加入研讨共同体</span>
+    </div>
   </div>
 
-  <!-- Navigation Bar -->
-  <header class="sticky top-0 z-40 backdrop-blur-xl bg-slate-950/80 border-b border-slate-800/80 transition-all duration-300">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-      <!-- Brand Logo -->
-      <a href="#" class="flex items-center space-x-3 group">
-        <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-indigo-600 via-purple-600 to-pink-500 p-0.5 shadow-lg shadow-indigo-500/25 group-hover:scale-105 transition-transform">
-          <div class="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center">
-            <span class="font-mono font-bold text-lg text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-300">[Y]</span>
+  <!-- Sticky Navigation Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#" class="brand">
+        <img src="/assets/club-emblem.png" alt="Y性代数社团徽章" class="brand-logo">
+        <div>
+          <div class="brand-title-row">
+            <span class="brand-name">Y性代数</span>
+            <span class="brand-tag">不止Y数</span>
           </div>
-        </div>
-        <div class="flex flex-col">
-          <div class="flex items-center space-x-2">
-            <span class="font-bold text-lg tracking-tight text-white group-hover:text-indigo-300 transition-colors">Y性代数</span>
-            <span class="text-xs px-2 py-0.5 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-indigo-400 font-medium">不止Y数</span>
-          </div>
-          <span class="text-xs text-slate-400 tracking-wider">学术研讨 · 认知升维 · 共同进步</span>
+          <div class="brand-sub">知识分享 · 思维碰撞 · 共同成长</div>
         </div>
       </a>
 
-      <!-- Desktop Nav Items -->
-      <nav class="hidden lg:flex items-center space-x-6 text-sm font-medium text-slate-300">
-        <a href="#about" class="hover:text-indigo-400 transition-colors">社团宗旨</a>
-        <a href="#structure" class="hover:text-indigo-400 transition-colors">组织架构</a>
-        <a href="#professors" class="hover:text-indigo-400 transition-colors">教授与成员</a>
-        <a href="#canva-suite" class="hover:text-pink-400 transition-colors flex items-center space-x-1">
-          <i class="fa-solid fa-palette text-xs text-pink-400"></i>
-          <span>Canva 原作</span>
-        </a>
-        <a href="#playground" class="hover:text-cyan-400 transition-colors">代数视界</a>
-        <a href="#seminars" class="hover:text-indigo-400 transition-colors">学术沙龙</a>
-        <a href="#literature" class="hover:text-indigo-400 transition-colors">文学典藏</a>
-        <a href="#cloud-deploy" class="text-emerald-400 hover:text-emerald-300 flex items-center space-x-1 font-semibold">
-          <i class="fa-solid fa-cloud text-xs"></i>
-          <span>24/7云端访问</span>
-        </a>
-        <a href="#admin-panel" id="nav-admin-link" class="hidden text-amber-400 hover:text-amber-300 flex items-center space-x-1">
-          <i class="fa-solid fa-shield-halved text-xs"></i>
-          <span>信息库管理</span>
+      <nav class="desktop-nav" aria-label="主导航">
+        <a href="#about">社团宗旨</a>
+        <a href="#structure">组织架构</a>
+        <a href="#members">师资与成员</a>
+        <a href="#news">社团动态</a>
+        <a href="#playground">代数实验台</a>
+        <a href="#literature">小说鉴赏</a>
+        <a href="#contact">加入我们</a>
+        <a href="#admin-panel" id="nav-admin-link" class="nav-admin hidden">
+          <i class="fa-solid fa-shield-halved"></i> 信息库管理
         </a>
       </nav>
 
-      <!-- User Auth State Area -->
-      <div class="flex items-center space-x-3">
-        <!-- Logged Out State Buttons -->
-        <div id="auth-logged-out" class="flex items-center space-x-3">
-          <button onclick="openAuthModal('login')" class="px-3.5 py-2 text-sm font-medium text-slate-300 hover:text-white transition-colors">
-            邮箱登录
-          </button>
-          <button onclick="openAuthModal('register')" class="btn-primary text-sm px-4 py-2 rounded-lg font-medium shadow-md shadow-indigo-600/30">
-            加入社团
+      <div class="header-actions">
+        <!-- Logged Out Actions -->
+        <div id="auth-logged-out" class="auth-group">
+          <button type="button" onclick="openAuthModal('login')" class="btn-ghost-nav">登录</button>
+          <button type="button" onclick="openAuthModal('register')" class="btn btn-primary btn-sm">
+            <i class="fa-regular fa-envelope"></i>
+            <span>邮箱注册</span>
           </button>
         </div>
 
-        <!-- Logged In State User Pill -->
-        <div id="auth-logged-in" class="hidden flex items-center space-x-3">
-          <div class="flex items-center space-x-2 bg-slate-900 border border-slate-700/80 rounded-full px-3 py-1.5 text-xs">
-            <div id="user-role-badge" class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></div>
-            <span id="user-display-name" class="font-semibold text-slate-200"></span>
-            <span id="user-role-text" class="text-xs px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30"></span>
-          </div>
-
-          <button onclick="handleLogout()" class="flex items-center space-x-1.5 px-3 py-1 rounded-full bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs transition-colors cursor-pointer" title="安全退出">
-            <i class="fa-solid fa-arrow-right-from-bracket text-xs"></i>
-            <span class="font-medium">退出登录</span>
+        <!-- Logged In Actions (Profile Pill + Direct Logout Button) -->
+        <div id="auth-logged-in" class="auth-group hidden">
+          <button type="button" id="user-profile-btn" onclick="openProfileModal()" class="user-pill-btn" title="查看或编辑个人资料">
+            <span id="user-avatar-initial" class="user-avatar-mini">Y</span>
+            <span id="user-display-name" style="font-weight:600;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
+            <span id="user-role-text" class="user-role-chip">成员</span>
+          </button>
+          <button type="button" id="header-logout-btn" onclick="handleLogout()" class="btn-logout" title="安全退出当前账号">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span>退出登录</span>
           </button>
         </div>
 
         <!-- Mobile Menu Toggle -->
-        <button onclick="toggleMobileMenu()" class="lg:hidden text-slate-400 hover:text-white p-2">
-          <i class="fa-solid fa-bars text-xl"></i>
+        <button type="button" onclick="toggleMobileMenu()" class="mobile-menu-btn" aria-label="展开菜单">
+          <i class="fa-solid fa-bars"></i>
         </button>
       </div>
     </div>
 
-    <!-- Mobile Nav Dropdown -->
-    <div id="mobile-nav" class="hidden lg:hidden px-4 pt-2 pb-6 space-y-3 bg-slate-950/95 border-b border-slate-800 text-sm">
-      <a href="#about" class="block py-2 text-slate-300" onclick="toggleMobileMenu()">社团宗旨</a>
-      <a href="#structure" class="block py-2 text-slate-300" onclick="toggleMobileMenu()">组织架构</a>
-      <a href="#professors" class="block py-2 text-slate-300" onclick="toggleMobileMenu()">教授团队与成员</a>
-      <a href="#canva-suite" class="block py-2 text-pink-400" onclick="toggleMobileMenu()">Canva 原作设计</a>
-      <a href="#playground" class="block py-2 text-slate-300" onclick="toggleMobileMenu()">代数视界</a>
-      <a href="#seminars" class="block py-2 text-slate-300" onclick="toggleMobileMenu()">学术沙龙</a>
-      <a href="#cloud-deploy" class="block py-2 text-emerald-400 font-semibold" onclick="toggleMobileMenu()">24/7云端访问方案</a>
-      <a href="#admin-panel" id="mobile-admin-link" class="hidden block py-2 text-amber-400 font-semibold" onclick="toggleMobileMenu()">信息库管理后台</a>
+    <!-- Mobile Dropdown Menu -->
+    <div id="mobile-nav" class="mobile-nav hidden">
+      <div class="mobile-nav-links">
+        <a href="#about" onclick="closeMobileMenu()">社团宗旨与历史</a>
+        <a href="#structure" onclick="closeMobileMenu()">三大学校与四大学院</a>
+        <a href="#members" onclick="closeMobileMenu()">资深教授与优秀学子</a>
+        <a href="#news" onclick="closeMobileMenu()">时事速递与学术研讨</a>
+        <a href="#playground" onclick="closeMobileMenu()">线性变换交互实验台</a>
+        <a href="#literature" onclick="closeMobileMenu()">小说鉴赏《艳月后宫传》</a>
+        <a href="#contact" onclick="closeMobileMenu()">联系方式与工作时间</a>
+        <a href="#admin-panel" id="mobile-admin-link" class="hidden" style="color:#fcd34d;font-weight:600;" onclick="closeMobileMenu()">
+          <i class="fa-solid fa-shield-halved"></i> 社团成员信息库管理
+        </a>
+      </div>
+
+      <!-- Mobile Auth Controls -->
+      <div id="mobile-auth-logged-out" class="mobile-auth-box">
+        <button type="button" onclick="closeMobileMenu(); openAuthModal('login')" class="btn btn-secondary btn-sm" style="flex:1;">账号登录</button>
+        <button type="button" onclick="closeMobileMenu(); openAuthModal('register')" class="btn btn-primary btn-sm" style="flex:1;">邮箱注册加入</button>
+      </div>
+
+      <div id="mobile-auth-logged-in" class="mobile-auth-box hidden">
+        <button type="button" onclick="closeMobileMenu(); openProfileModal()" class="btn btn-secondary btn-sm" style="flex:1;">
+          <i class="fa-regular fa-id-card"></i>
+          <span id="mobile-user-name">个人中心</span>
+        </button>
+        <button type="button" onclick="closeMobileMenu(); handleLogout()" class="btn btn-danger-soft btn-sm" style="flex:1;">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>退出登录</span>
+        </button>
+      </div>
     </div>
   </header>
 
-  <main class="relative z-10">
+  <main>
     <!-- Hero Section -->
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-20 lg:pt-20 lg:pb-28">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-        <!-- Hero Text -->
-        <div class="lg:col-span-7 space-y-7 text-center lg:text-left">
-          <div class="inline-flex items-center space-x-2 px-3 py-1.5 rounded-full bg-indigo-950/60 border border-indigo-800/60 text-xs font-mono text-indigo-300">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span>Hohhot · 月月办公室 🌛 · 让世界再一次伟大</span>
+    <section class="hero-section">
+      <div class="container hero-grid">
+        <div>
+          <div class="location-pill font-mono">
+            <span class="pulse-dot"></span>
+            <span>Hohhot · 月月办公室 🌛</span>
           </div>
 
-          <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight text-white leading-tight">
-            以学术之轴，<br/>
-            展高维之姿：<br/>
-            <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-purple-300 to-pink-400">
-              Y性代数 · 不止Y数
-            </span>
+          <h1 class="hero-title">
+            以理性之轴，<br>
+            探代数之境：<br>
+            <span class="text-gradient">Y性代数 · 不止Y数</span>
           </h1>
 
-          <p class="text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl mx-auto lg:mx-0">
+          <div class="hero-slogan">让世界再一次伟大 · Together, we can make a difference.</div>
+
+          <p class="hero-lead">
             一个致力于学术研讨与交流的社团。我们把问题摊开，把证明写完，把没想通的部分交还给集体，推动共同进步。
           </p>
 
-          <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3.5">
-            <button onclick="openAuthModal('register')" class="btn-primary px-6 py-3.5 rounded-xl font-semibold shadow-lg shadow-indigo-500/25 flex items-center space-x-2">
-              <i class="fa-solid fa-graduation-cap"></i>
-              <span>加入社团 (邮箱注册)</span>
+          <!-- Hero CTA for Guests -->
+          <div id="hero-cta-logged-out" class="hero-cta-row">
+            <button type="button" onclick="openAuthModal('register')" class="btn btn-primary btn-lg">
+              <i class="fa-solid fa-user-plus"></i>
+              <span>通过邮箱注册加入</span>
             </button>
-            <a href="https://www.canva.com/d/SoTA5LTm6nnC3Fp" target="_blank" class="px-5 py-3.5 rounded-xl font-semibold bg-gradient-to-r from-pink-600/20 to-purple-600/20 hover:from-pink-600/30 hover:to-purple-600/30 border border-pink-500/40 text-pink-200 transition-all flex items-center space-x-2">
-              <i class="fa-solid fa-palette text-pink-400"></i>
-              <span>浏览 Canva 14页原案 (永不掉线)</span>
-            </a>
-            <button onclick="fillAdminDemo()" class="px-4 py-3.5 rounded-xl font-medium bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-amber-300 text-sm flex items-center space-x-2 transition-all">
-              <i class="fa-solid fa-key"></i>
-              <span>管理员登录通道</span>
+            <button type="button" onclick="openAuthModal('login')" class="btn btn-secondary btn-lg">
+              <i class="fa-solid fa-arrow-right-to-bracket"></i>
+              <span>已有账号登录</span>
             </button>
           </div>
 
-          <!-- Quick Metrics Bar -->
-          <div class="grid grid-cols-3 gap-4 pt-6 border-t border-slate-800/80 max-w-lg mx-auto lg:mx-0">
+          <!-- Hero CTA for Logged-in Users -->
+          <div id="hero-cta-logged-in" class="hero-cta-row hidden">
+            <button type="button" onclick="openProfileModal()" class="btn btn-primary btn-lg">
+              <i class="fa-regular fa-id-badge"></i>
+              <span id="hero-welcome-btn-text">查看我的社团名片</span>
+            </button>
+            <a href="#news" class="btn btn-secondary btn-lg">
+              <i class="fa-regular fa-calendar-check"></i>
+              <span>预约近期研讨席位</span>
+            </a>
+          </div>
+
+          <!-- Key Club Metrics -->
+          <div class="hero-stats">
             <div>
-              <div id="stat-total-users" class="text-2xl font-bold font-mono text-white">11+</div>
-              <div class="text-xs text-slate-400">信息库已认证成员</div>
+              <div id="stat-total-users" class="stat-value font-mono">11+</div>
+              <div class="stat-label">在册研讨成员</div>
             </div>
             <div>
-              <div class="text-2xl font-bold font-mono text-indigo-400">3大学校</div>
-              <div class="text-xs text-slate-400">艳数 / 艳数师大 / 琥珀</div>
+              <div class="stat-value cyan font-mono">3 大学校</div>
+              <div class="stat-label">艳数 / 艳数师大 / 琥珀理工</div>
             </div>
             <div>
-              <div class="text-2xl font-bold font-mono text-purple-400">4大学院</div>
-              <div class="text-xs text-slate-400">月系 / 艳系 / 佳系 / 静系</div>
+              <div class="stat-value indigo font-mono">4 大学院</div>
+              <div class="stat-label">月系 / 艳系 / 佳系 / 静系</div>
             </div>
           </div>
         </div>
 
-        <!-- Hero Visual: Newly Generated Canva Poster & Interactive Lab -->
-        <div class="lg:col-span-5 space-y-4">
-          <!-- Canva Poster Preview Card -->
-          <div class="rounded-2xl bg-gradient-to-b from-slate-900 to-slate-950 border border-slate-800 p-5 shadow-2xl relative overflow-hidden group">
-            <div class="flex items-center justify-between mb-3 text-xs font-mono">
-              <span class="text-pink-400 flex items-center gap-1.5">
-                <i class="fa-solid fa-sparkles"></i> Canva 实时生成招新海报
-              </span>
-              <a href="https://canva.link/kvxpxis7fljrlnw" target="_blank" class="text-indigo-400 hover:text-indigo-300 flex items-center gap-1">
-                <span>在 Canva 中编辑</span>
-                <i class="fa-solid fa-arrow-up-right-from-square"></i>
-              </a>
-            </div>
-
-            <!-- Poster Display -->
-            <div class="relative rounded-xl overflow-hidden border border-slate-800 bg-slate-950">
-              <img src="https://media.canva.com/v2/document-image/hash:800510477/height:531/id:DAHaO8nKCWs/type:B/width:376?brand=BAHY7Zwhb2g&csig=AAAAAAAAAAAAAAAAAAAAANETZUDGnkKS1P08ZwJfy-Y6zbu4Q2--2ZRct8437V9H&disableexport=T&exp=1794056386&fallback=https%3A%2F%2Fs3.amazonaws.com%2Fdocument-export.canva.com%2FnKCWs%2FDAHaO8nKCWs%2F1%2Fthumbnail%2F0001.png&page=1" alt="Y性代数 Canva 招新海报" class="w-full h-64 object-cover object-top hover:scale-105 transition-transform duration-500">
-              <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-transparent"></div>
-              <div class="absolute bottom-3 left-4 right-4 flex items-center justify-between text-xs">
-                <span class="font-bold text-white">《Y性代数·不止Y数招新海报》</span>
-                <span class="px-2 py-0.5 rounded bg-pink-500/80 text-white font-mono text-[10px]">DAHaO8nKCWs</span>
+        <!-- Canva Recruitment Poster Card -->
+        <div>
+          <div class="poster-showcase">
+            <div class="poster-frame" onclick="openPosterModal()" title="点击放大查看社团招新海报">
+              <img src="/assets/poster.jpg" alt="Y性代数·不止Y数 社团学术研讨招新海报">
+              <div class="poster-overlay-bar">
+                <span class="poster-caption-title">社团学术研讨招新海报</span>
+                <span class="poster-zoom-tag"><i class="fa-solid fa-magnifying-glass-plus"></i> 点击放大</span>
               </div>
             </div>
-
-            <div class="mt-4 pt-3 border-t border-slate-800 text-xs text-slate-400 flex justify-between items-center">
-              <span>由绑定的 Canva MCP 工具自动生成并注入</span>
-              <a href="#canva-suite" class="text-indigo-400 font-semibold hover:underline">查看全部 14 页原案 →</a>
+            <div class="poster-footer">
+              <span>学术研讨交流 · 共同学习成长</span>
+              <a href="#contact" style="color:var(--accent-cyan-light);font-weight:600;">加入方式 →</a>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Core Philosophy: The Authentic Manifesto from Canva -->
-    <section id="about" class="py-20 bg-slate-900/40 border-y border-slate-800/60">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="text-center max-w-3xl mx-auto mb-16">
-          <span class="text-xs font-mono text-indigo-400 uppercase tracking-widest bg-indigo-500/10 px-3 py-1 rounded-full border border-indigo-500/20">Authentic Manifesto</span>
-          <h2 class="text-3xl sm:text-4xl font-bold text-white mt-4">社团宗旨与核心信念</h2>
-          <p class="text-slate-400 mt-4 leading-relaxed">
-            源自 Canva 官方设计原案的学术研讨三部曲：把证明写在同一张纸上，让学术理解被下一个人稳稳接住。
-          </p>
+    <!-- About: Club Emblem, Manifesto & History -->
+    <section id="about" class="section section-alt">
+      <div class="container">
+        <div class="section-header center">
+          <span class="eyebrow">Manifesto &amp; Heritage</span>
+          <h2 class="section-title">社团宗旨与历史溯源</h2>
+          <p class="section-desc">把证明写在同一张纸上，让每一次学术理解都能被下一个人稳稳接住。</p>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <!-- Pillar 1: Discussion -->
-          <div class="p-8 rounded-2xl bg-slate-900/70 border border-slate-800 hover:border-indigo-500/50 transition-all hover:-translate-y-1 group">
-            <div class="w-14 h-14 rounded-2xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center text-2xl mb-6 group-hover:bg-indigo-500 group-hover:text-white transition-all shadow-inner">
+        <!-- Official Emblem & Intro Card -->
+        <div class="emblem-feature">
+          <div class="emblem-img-wrap">
+            <img src="/assets/club-emblem.png" alt="Y性代数·不止Y数 社团徽章">
+          </div>
+          <div>
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:10px;">
+              <span class="mini-tag font-mono" style="color:var(--accent-cyan-light);border-color:rgba(56,189,248,0.35);">2026年9月创立</span>
+              <span class="mini-tag">知识分享 · 思维碰撞 · 共同成长</span>
+            </div>
+            <h3 style="font-size:1.35rem;font-weight:800;margin-bottom:10px;">历史背景与发展脉络</h3>
+            <p class="card-text">
+              2026 年 9 月，“艳数”相关概念首次被提出，经多位创始人总结并发扬光大。虽曾遭遇不可抗拒的因素与重重阻力，社团同仁始终秉持科学求真精神坚持发展，如今迎来蓬勃转机，并进一步衍生、发扬出<strong>“J论”</strong>与<strong>“J化论”</strong>等特色研究方向与部门。
+            </p>
+          </div>
+        </div>
+
+        <!-- Three Core Pillars -->
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-icon">
               <i class="fa-solid fa-pen-nib"></i>
             </div>
-            <div class="flex items-center space-x-2 mb-3">
-              <h3 class="text-xl font-bold text-white">研讨 Discussion</h3>
-            </div>
-            <p class="text-slate-300 text-sm leading-relaxed">
-              把证明写在同一张纸上。带来一个真实的问题，离开时留下可以复查的步骤。不搞形式主义，专注真理推导。
+            <h3 class="card-title">研讨 · Discussion</h3>
+            <p class="card-text">
+              把证明写在同一张纸上。带来一个真实的问题，离开时留下可以复查的步骤。摒弃空谈，专注严密推导。
             </p>
           </div>
 
-          <!-- Pillar 2: Communicate -->
-          <div class="p-8 rounded-2xl bg-slate-900/70 border border-slate-800 hover:border-purple-500/50 transition-all hover:-translate-y-1 group">
-            <div class="w-14 h-14 rounded-2xl bg-purple-500/10 text-purple-400 flex items-center justify-center text-2xl mb-6 group-hover:bg-purple-500 group-hover:text-white transition-all shadow-inner">
+          <div class="card">
+            <div class="card-icon indigo">
               <i class="fa-solid fa-comments"></i>
             </div>
-            <div class="flex items-center space-x-2 mb-3">
-              <h3 class="text-xl font-bold text-white">交流 Communicate</h3>
-            </div>
-            <p class="text-slate-300 text-sm leading-relaxed">
-              允许打断，也要求把话说完。不同意要指出断点，而不是换一个更大的词。以严密逻辑为唯一的评判法则。
+            <h3 class="card-title">交流 · Communicate</h3>
+            <p class="card-text">
+              允许打断，也要求把话说完。不同意要指出断点，而不是换一个更大的词。以清晰逻辑作为讨论准绳。
             </p>
           </div>
 
-          <!-- Pillar 3: Improve -->
-          <div class="p-8 rounded-2xl bg-slate-900/70 border border-slate-800 hover:border-pink-500/50 transition-all hover:-translate-y-1 group">
-            <div class="w-14 h-14 rounded-2xl bg-pink-500/10 text-pink-400 flex items-center justify-center text-2xl mb-6 group-hover:bg-pink-500 group-hover:text-white transition-all shadow-inner">
-              <i class="fa-solid fa-people-roof"></i>
+          <div class="card">
+            <div class="card-icon purple">
+              <i class="fa-solid fa-people-group"></i>
             </div>
-            <div class="flex items-center space-x-2 mb-3">
-              <h3 class="text-xl font-bold text-white">共进 Improve</h3>
-            </div>
-            <p class="text-slate-300 text-sm leading-relaxed">
-              个人想通了还不够。理解要能被下一个人接住，才算这次研讨完成。推动集体共同进步，一人不落。
+            <h3 class="card-title">共进 · Improve</h3>
+            <p class="card-text">
+              个人想通了还不够。理解要能被下一个人接住，才算这次研讨完成。推动集体共同进步，携手同行。
             </p>
-          </div>
-        </div>
-
-        <!-- History & Background Accordion/Card -->
-        <div class="mt-12 p-8 rounded-2xl bg-slate-950/70 border border-slate-800 flex flex-col md:flex-row items-center justify-between gap-6">
-          <div class="space-y-2">
-            <div class="flex items-center space-x-2">
-              <span class="px-2.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 text-xs font-mono font-semibold">历史背景溯源</span>
-              <span class="text-xs text-slate-400">2026年9月 · 艳数概念创立</span>
-            </div>
-            <h4 class="text-lg font-bold text-white">从阻力重重到多元衍生：发扬“J论”与“J化论”</h4>
-            <p class="text-xs text-slate-400 max-w-3xl leading-relaxed">
-              2026年9月，艳数相关概念首次被提出，经多位创始人总结并发扬光大。虽遭遇不可抗拒因素与打压，社团成员仍秉持科学与真理坚持发展，如今迎来蓬勃转机，衍生出深厚的研讨共同体。
-            </p>
-          </div>
-          <div class="flex-shrink-0">
-            <a href="https://www.canva.com/d/SoTA5LTm6nnC3Fp#page-4" target="_blank" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 flex items-center space-x-1.5">
-              <span>在 Canva 查阅历史原页</span>
-              <i class="fa-solid fa-arrow-up-right-from-square"></i>
-            </a>
           </div>
         </div>
       </div>
     </section>
 
     <!-- Organizational Structure: 3 Universities & 4 Colleges -->
-    <section id="structure" class="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="text-center max-w-3xl mx-auto mb-16">
-        <span class="text-xs font-mono text-purple-400 uppercase tracking-widest bg-purple-500/10 px-3 py-1 rounded-full border border-purple-500/20">Institutions</span>
-        <h2 class="text-3xl font-bold text-white mt-4">三大学校与四大学院总架构</h2>
-        <p class="text-slate-400 text-sm mt-3">
-          形成完备的生源储备、理论总阵地与多学科交叉后备基地。
-        </p>
-      </div>
+    <section id="structure" class="section">
+      <div class="container">
+        <div class="section-header center">
+          <span class="eyebrow purple">Institutions</span>
+          <h2 class="section-title">三大学校与四大学院总架构</h2>
+          <p class="section-desc">构建完备的数学总阵地、优质生源基地与跨学科建模后备体系。</p>
+        </div>
 
-      <!-- 3 Universities -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
-        <div class="p-6 rounded-2xl bg-gradient-to-br from-indigo-950/40 to-slate-900 border border-indigo-900/60 text-center">
-          <div class="w-12 h-12 rounded-xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center mx-auto mb-4 text-xl">
-            <i class="fa-solid fa-landmark"></i>
+        <div class="grid-3" style="margin-bottom:24px;">
+          <div class="card" style="text-align:center;">
+            <div class="card-icon" style="margin:0 auto 14px;">
+              <i class="fa-solid fa-building-columns"></i>
+            </div>
+            <h3 class="card-title">艳数大学</h3>
+            <p class="card-text">多学科交叉先导高校，化学与分子代数等研究方向的重要摇篮。</p>
           </div>
-          <h3 class="text-lg font-bold text-white">艳数大学</h3>
-          <p class="text-xs text-slate-400 mt-2">学术交叉先导高校，静系化学等前沿阵地之源</p>
-        </div>
 
-        <div class="p-6 rounded-2xl bg-gradient-to-br from-purple-950/40 to-slate-900 border border-purple-900/60 text-center">
-          <div class="w-12 h-12 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center mx-auto mb-4 text-xl">
-            <i class="fa-solid fa-graduation-cap"></i>
+          <div class="card" style="text-align:center;">
+            <div class="card-icon indigo" style="margin:0 auto 14px;">
+              <i class="fa-solid fa-graduation-cap"></i>
+            </div>
+            <h3 class="card-title">艳数师范大学</h3>
+            <p class="card-text">社团核心讲师孵化学府，哲学系、经济系、生物系与人体生理学系名师辈出。</p>
           </div>
-          <h3 class="text-lg font-bold text-white">艳数师范大学</h3>
-          <p class="text-xs text-slate-400 mt-2">师资与讲师孵化摇篮，哲学系、经济系名家汇聚</p>
-        </div>
 
-        <div class="p-6 rounded-2xl bg-gradient-to-br from-pink-950/40 to-slate-900 border border-pink-900/60 text-center">
-          <div class="w-12 h-12 rounded-xl bg-pink-500/20 text-pink-400 flex items-center justify-center mx-auto mb-4 text-xl">
-            <i class="fa-solid fa-atom"></i>
+          <div class="card" style="text-align:center;">
+            <div class="card-icon purple" style="margin:0 auto 14px;">
+              <i class="fa-solid fa-atom"></i>
+            </div>
+            <h3 class="card-title">琥珀理工大学</h3>
+            <p class="card-text">理工计算与工程应用重镇，为社团高维建模提供坚实的方法论支撑。</p>
           </div>
-          <h3 class="text-lg font-bold text-white">琥珀理工大学</h3>
-          <p class="text-xs text-slate-400 mt-2">工程与建模应用基地，提供坚实的算力与跨学科实践</p>
-        </div>
-      </div>
-
-      <!-- 4 Colleges -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        <!-- College 1 -->
-        <div class="p-6 rounded-2xl bg-slate-900/70 border border-slate-800 hover:border-indigo-500/50 transition-all">
-          <div class="text-xs font-mono text-indigo-400 font-semibold mb-2">重要生源基地</div>
-          <h4 class="text-lg font-bold text-white mb-2">月系数学类学院</h4>
-          <p class="text-xs text-slate-400 leading-relaxed">
-            由 zyy 主持领导，培养出李教授等杰出毕业生，是 Y性代数不可或缺的重要生源基地。
-          </p>
         </div>
 
-        <!-- College 2 -->
-        <div class="p-6 rounded-2xl bg-slate-900/70 border border-slate-800 hover:border-purple-500/50 transition-all">
-          <div class="text-xs font-mono text-purple-400 font-semibold mb-2">社团总阵地</div>
-          <h4 class="text-lg font-bold text-white mb-2">艳系数学类学院</h4>
-          <p class="text-xs text-slate-400 leading-relaxed">
-            社团核心阵地，汇聚王教授、球球、劳力士教授等优秀毕业生，并设 3+2 贯通实验班。
-          </p>
-        </div>
+        <div class="grid-4">
+          <div class="card">
+            <div class="font-mono" style="font-size:12px;color:var(--accent-cyan-light);font-weight:600;margin-bottom:6px;">重要生源基地</div>
+            <h4 class="card-title">月系数学类学院</h4>
+            <p class="card-text">由 zyy 主持领导，培养出李教授等优秀毕业生，是 Y性代数不可或缺的重要生源基地。</p>
+          </div>
 
-        <!-- College 3 -->
-        <div class="p-6 rounded-2xl bg-slate-900/70 border border-slate-800 hover:border-emerald-500/50 transition-all">
-          <div class="text-xs font-mono text-emerald-400 font-semibold mb-2">生命建模后备</div>
-          <h4 class="text-lg font-bold text-white mb-2">佳系生物学院</h4>
-          <p class="text-xs text-slate-400 leading-relaxed">
-            为 Y性代数提供强大的生物系统微观动力学与遗传算法建模支撑，重要后备基地。
-          </p>
-        </div>
+          <div class="card">
+            <div class="font-mono" style="font-size:12px;color:#a5b4fc;font-weight:600;margin-bottom:6px;">社团核心总阵地</div>
+            <h4 class="card-title">艳系数学类学院</h4>
+            <p class="card-text">汇聚王教授、球球、劳力士教授等优秀毕业生与众多 3+2 贯通实验班学子，是社团总阵地。</p>
+          </div>
 
-        <!-- College 4 -->
-        <div class="p-6 rounded-2xl bg-slate-900/70 border border-slate-800 hover:border-cyan-500/50 transition-all">
-          <div class="text-xs font-mono text-cyan-400 font-semibold mb-2">分子代数后备</div>
-          <h4 class="text-lg font-bold text-white mb-2">静系化学学院</h4>
-          <p class="text-xs text-slate-400 leading-relaxed">
-            拥有氨基酸等优秀毕业生，致力于化学方程式与代数群论交叉研究，重要后备基地。
-          </p>
+          <div class="card">
+            <div class="font-mono" style="font-size:12px;color:#6ee7b7;font-weight:600;margin-bottom:6px;">生命科学后备基地</div>
+            <h4 class="card-title">佳系生物学院</h4>
+            <p class="card-text">深耕生命系统规律与生物数学交叉建模，是社团重要的跨学科后备基地。</p>
+          </div>
+
+          <div class="card">
+            <div class="font-mono" style="font-size:12px;color:#c4b5fd;font-weight:600;margin-bottom:6px;">化学方程后备基地</div>
+            <h4 class="card-title">静系化学学院</h4>
+            <p class="card-text">拥有氨基酸教授等杰出校友，推进化学方程式与代数结构协同推演，重要后备基地。</p>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- Faculty & Student Team Showcase -->
-    <section id="professors" class="py-20 bg-slate-900/50 border-t border-slate-800">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex flex-col md:flex-row md:items-end justify-between mb-12">
+    <!-- Faculty & Students Section -->
+    <section id="members" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow amber">Faculty &amp; Scholars</span>
+          <h2 class="section-title">资深教授团与优秀学子代表</h2>
+          <p class="section-desc">汇聚社团创始人、现任主讲教授团、贯通实验班学子与特招新生力量。</p>
+        </div>
+
+        <div class="filter-tabs" role="tablist">
+          <button type="button" class="filter-tab active" onclick="filterPeople('all', this)">全部成员</button>
+          <button type="button" class="filter-tab" onclick="filterPeople('founder', this)">创始人与核心负责人</button>
+          <button type="button" class="filter-tab" onclick="filterPeople('professor', this)">现任主讲教授团</button>
+          <button type="button" class="filter-tab" onclick="filterPeople('student', this)">优秀学生与特招新锐</button>
+        </div>
+
+        <div id="people-grid" class="grid-3">
+          <!-- Founders & Core Leaders -->
+          <div class="card person-card" data-group="founder">
+            <div class="person-header">
+              <div class="person-avatar amber font-mono">王</div>
+              <div>
+                <h4 style="font-weight:700;font-size:1.05rem;">王教授 (兵王)</h4>
+                <div class="person-role">创始人 · 助教与指导员</div>
+              </div>
+            </div>
+            <p class="card-text">
+              2023 年毕业于艳数师范大学哲学系，2024–2025 赴海外深造；2026 年首次提出“艳数”概念并与李教授共同创立“Y性代数”。曾任主讲教授，近期退休转任助教与指导员。
+            </p>
+            <div class="badge-row">
+              <span class="mini-tag">最受学生爱戴奖</span>
+              <span class="mini-tag">创新发明奖</span>
+              <span class="mini-tag">跨学科实践奖</span>
+            </div>
+          </div>
+
+          <div class="card person-card" data-group="founder">
+            <div class="person-header">
+              <div class="person-avatar indigo font-mono">李</div>
+              <div>
+                <h4 style="font-weight:700;font-size:1.05rem;">李教授</h4>
+                <div class="person-role">联合创始人 · 历届主指导讲师</div>
+              </div>
+            </div>
+            <p class="card-text">
+              月系数学类学院优秀毕业生，与王教授共同创立“Y性代数”，曾担任社团主指导讲师工作，奠定“把证明写在同一张纸上”的研讨传统。
+            </p>
+            <div class="badge-row">
+              <span class="mini-tag">联合创始人</span>
+              <span class="mini-tag">月系数学类学院</span>
+            </div>
+          </div>
+
+          <div class="card person-card" data-group="founder">
+            <div class="person-header">
+              <div class="person-avatar purple font-mono">球</div>
+              <div>
+                <h4 style="font-weight:700;font-size:1.05rem;">rqnj (球球)</h4>
+                <div class="person-role">首批核心成员 · 重要负责人</div>
+              </div>
+            </div>
+            <p class="card-text">
+              艳系数学类学院杰出代表，2026 年作为首批成员加入 Y数，长期统筹社团组织建设并全力推动 Y数事业蓬勃发展。
+            </p>
+            <div class="badge-row">
+              <span class="mini-tag">首批元老</span>
+              <span class="mini-tag">艳系总阵地</span>
+            </div>
+          </div>
+
+          <!-- Active Professors -->
+          <div class="card person-card" data-group="professor">
+            <div class="person-header">
+              <div class="person-avatar font-mono">R</div>
+              <div>
+                <h4 style="font-weight:700;font-size:1.05rem;">劳力士教授 (Dc. Rolex)</h4>
+                <div class="person-role">现任主讲教授 · 经济系</div>
+              </div>
+            </div>
+            <p class="card-text">
+              2026 年毕业于艳数师范大学经济系，现担任社团主讲教授工作，深耕数理经济与矩阵博弈，曾荣获“最受学生爱戴奖”。
+            </p>
+            <div class="badge-row">
+              <span class="mini-tag">最受学生爱戴奖</span>
+              <span class="mini-tag">艳数师大经济系</span>
+            </div>
+          </div>
+
+          <div class="card person-card" data-group="professor">
+            <div class="person-header">
+              <div class="person-avatar font-mono">A</div>
+              <div>
+                <h4 style="font-weight:700;font-size:1.05rem;">氨基酸教授 (Dc. AminoAcid)</h4>
+                <div class="person-role">现任主讲教授 · 化学与生物跨界</div>
+              </div>
+            </div>
+            <p class="card-text">
+              2025 年毕业于艳数大学化学系，2026 年以研究生身份毕业于艳数师范大学生物系，现任社团主讲教授，主攻分子反应与生物代数模型。
+            </p>
+            <div class="badge-row">
+              <span class="mini-tag">艳数大学化学系</span>
+              <span class="mini-tag">艳数师大生物系</span>
+            </div>
+          </div>
+
+          <div class="card person-card" data-group="professor">
+            <div class="person-header">
+              <div class="person-avatar font-mono">孙</div>
+              <div>
+                <h4 style="font-weight:700;font-size:1.05rem;">孙教授 (Dc. Zhehan Sun)</h4>
+                <div class="person-role">现任主讲教授 · 艳数集团讲师团</div>
+              </div>
+            </div>
+            <p class="card-text">
+              2026 年毕业于艳数师范大学人体生理学系，获誉“Air Cup”，后以特招身份加入艳数集团讲师团，现任主讲教授。
+            </p>
+            <div class="badge-row">
+              <span class="mini-tag">Air Cup 荣誉</span>
+              <span class="mini-tag">人体生理学系</span>
+            </div>
+          </div>
+
+          <!-- Students & New Members -->
+          <div class="card person-card" data-group="student">
+            <div class="person-header">
+              <div class="person-avatar indigo font-mono">贾</div>
+              <div>
+                <h4 style="font-weight:700;font-size:1.05rem;">贾响同学 (Stu. Xiang Jia)</h4>
+                <div class="person-role">优秀学生代表 · 二号同学</div>
+              </div>
+            </div>
+            <p class="card-text">
+              学习态度端正，勤奋认真，2026 年考入“艳数 3+2 贯通实验班”，在同侪研讨中表现优异，获誉“二号同学”。
+            </p>
+            <div class="badge-row">
+              <span class="mini-tag">3+2贯通实验班</span>
+              <span class="mini-tag">二号同学</span>
+            </div>
+          </div>
+
+          <div class="card person-card" data-group="student">
+            <div class="person-header">
+              <div class="person-avatar purple font-mono">诺</div>
+              <div>
+                <h4 style="font-weight:700;font-size:1.05rem;">诺尔曼同学 (Stu. Norman)</h4>
+                <div class="person-role">优秀学生代表 · 实验班骨干</div>
+              </div>
+            </div>
+            <p class="card-text">
+              求知欲旺盛，治学严谨求实，2026 年考入“艳数 3+2 贯通实验班”，积极参与高维空间课题与证明复核。
+            </p>
+            <div class="badge-row">
+              <span class="mini-tag">3+2贯通实验班</span>
+              <span class="mini-tag">严谨求实</span>
+            </div>
+          </div>
+
+          <div class="card person-card" data-group="student">
+            <div class="person-header">
+              <div class="person-avatar amber font-mono">新</div>
+              <div>
+                <h4 style="font-weight:700;font-size:1.05rem;">柳如烟 &amp; 贺靖雯</h4>
+                <div class="person-role">NEW.LRY · NEW.HJW 特招新成员</div>
+              </div>
+            </div>
+            <p class="card-text">
+              2026 年经特招选拔加入 Y性代数，勤奋刻苦、严谨求实，兼具人文底蕴与学术热情，是社团坚实的新生力量和后备军。
+            </p>
+            <div class="badge-row">
+              <span class="mini-tag">NEW.LRY</span>
+              <span class="mini-tag">NEW.HJW</span>
+              <span class="mini-tag">特招后备军</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- News Bulletin & Academic Seminars Section -->
+    <section id="news" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow emerald">Bulletin &amp; Seminars</span>
+          <h2 class="section-title">社团动态、版本公告与学术研讨</h2>
+          <p class="section-desc">同步社团最新时事快讯与日常研讨排期，登录后可一键预约或取消席位。</p>
+        </div>
+
+        <div class="news-layout">
+          <!-- Left: Slide 3 News & Release Notes -->
+          <div style="display:flex;flex-direction:column;gap:20px;">
+            <div class="card">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+                <h3 class="card-title" style="margin-bottom:0;">时事新闻速递</h3>
+                <span class="mini-tag font-mono" style="color:var(--accent-cyan-light);">Latest</span>
+              </div>
+              <ul class="news-list">
+                <li><span class="news-bullet">01</span><span>月亮照常升起，月月办公室研讨日常稳步推进。</span></li>
+                <li><span class="news-bullet">02</span><span>王教授以优异成绩决胜男子 10000 米比赛，展现学者风采。</span></li>
+                <li><span class="news-bullet">03</span><span>劳力士教授喜提三遍梦游，引发数理博弈与睡眠节律热议。</span></li>
+                <li><span class="news-bullet">04</span><span>孙教授课题组持续推进人体生理建模与跨院系专题讲学。</span></li>
+              </ul>
+            </div>
+
+            <div class="card">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+                <h3 class="card-title" style="margin-bottom:0;">版本更新公告</h3>
+                <span class="ticker-badge font-mono">Beta 0.2.3</span>
+              </div>
+              <p class="card-text" style="font-size:13px;">
+                完善三大学校与四大学院总架构展示；校准资深教授团与优秀学子档案；开放纯电子邮箱注册、个人名片管理与研讨席位在线预约；近期将陆续扩充特色学说及化学方程式专题。
+              </p>
+            </div>
+          </div>
+
+          <!-- Right: Seminars List (Dynamic from /api/seminars) -->
+          <div id="seminars-container" class="seminar-stack">
+            <div class="card" style="text-align:center;color:var(--text-muted);">正在加载近期研讨排期...</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Linear Algebra Playground -->
+    <section id="playground" class="section section-alt">
+      <div class="container">
+        <div class="section-header center">
+          <span class="eyebrow">Interactive Matrix Lab</span>
+          <h2 class="section-title">代数视界：线性变换实验台</h2>
+          <p class="section-desc">直观调节二阶方阵 A = [a, b; c, d]，观察基底映射 φ: V → W、单位圆变形、行列式 det(A) 与特征值。</p>
+        </div>
+
+        <div class="lab-box">
+          <div class="lab-canvas-wrap">
+            <canvas id="lab-canvas" width="600" height="420" class="lab-canvas"></canvas>
+            <div class="lab-legend font-mono">
+              <span class="legend-item"><span class="legend-swatch" style="background:#f43f5e;"></span> 基底 A·î</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:#10b981;"></span> 基底 A·ĵ</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:#38bdf8;"></span> 映射椭圆 φ(S¹)</span>
+            </div>
+          </div>
+
           <div>
-            <span class="text-xs font-mono text-pink-400 uppercase tracking-widest bg-pink-500/10 px-3 py-1 rounded-full border border-pink-500/20">Faculty & Students</span>
-            <h2 class="text-3xl font-bold text-white mt-4">资深教授团与优秀学生代表</h2>
-          </div>
-          <p class="text-slate-400 text-sm mt-4 md:mt-0">
-            已同步录入社团用户信息库 · 管理员可在线调度与维护
-          </p>
-        </div>
+            <div class="preset-row">
+              <button type="button" class="preset-btn" onclick="setLabPreset(1, 0, 0, 1)">单位阵 I</button>
+              <button type="button" class="preset-btn" onclick="setLabPreset(0.7, -0.7, 0.7, 0.7)">旋转 45°</button>
+              <button type="button" class="preset-btn" onclick="setLabPreset(1, 0.9, 0, 1)">水平剪切</button>
+              <button type="button" class="preset-btn" onclick="setLabPreset(-1, 0, 0, 1)">镜像反射</button>
+              <button type="button" class="preset-btn" onclick="setLabPreset(1.2, 0.6, 0.6, 0.3)">奇异降维 det=0</button>
+            </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          <!-- Prof 1 -->
-          <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 hover:border-amber-500/40 transition-all space-y-3">
-            <div class="flex items-center space-x-3">
-              <div class="w-12 h-12 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center font-bold text-lg font-mono">王</div>
+            <div class="slider-grid font-mono">
               <div>
-                <h4 class="text-base font-bold text-white">王教授 (兵王 · 创始人)</h4>
-                <div class="text-xs text-amber-400 font-mono">艳数师范大学哲学系 / 艳系总阵地</div>
+                <label class="slider-label" for="param-a"><span>a (A₁₁)</span><span id="val-a">1.0</span></label>
+                <input type="range" id="param-a" min="-2" max="2" step="0.1" value="1.0">
               </div>
-            </div>
-            <p class="text-xs text-slate-300 leading-relaxed">
-              2026年首次创造性提出“艳数”概念，与李教授联合创立 Y性代数。曾荣获“最受学生爱戴奖”、“创新发明奖”与“跨学科实践奖”。
-            </p>
-          </div>
-
-          <!-- Prof 2 -->
-          <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 hover:border-indigo-500/40 transition-all space-y-3">
-            <div class="flex items-center space-x-3">
-              <div class="w-12 h-12 rounded-xl bg-indigo-500/20 text-indigo-300 flex items-center justify-center font-bold text-lg font-mono">李</div>
               <div>
-                <h4 class="text-base font-bold text-white">李教授 (联合创始人)</h4>
-                <div class="text-xs text-indigo-400 font-mono">月系数学类学院主讲教授</div>
+                <label class="slider-label" for="param-b"><span>b (A₁₂)</span><span id="val-b">0.5</span></label>
+                <input type="range" id="param-b" min="-2" max="2" step="0.1" value="0.5">
               </div>
-            </div>
-            <p class="text-xs text-slate-300 leading-relaxed">
-              月系学院优秀毕业生，与王教授共同确立“把证明写在同一张纸上”的学术研讨基本准则。
-            </p>
-          </div>
-
-          <!-- Prof 3 -->
-          <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 hover:border-purple-500/40 transition-all space-y-3">
-            <div class="flex items-center space-x-3">
-              <div class="w-12 h-12 rounded-xl bg-purple-500/20 text-purple-300 flex items-center justify-center font-bold text-lg font-mono">球</div>
               <div>
-                <h4 class="text-base font-bold text-white">rqnj (球球 · 重要负责人)</h4>
-                <div class="text-xs text-purple-400 font-mono">艳系核心负责人 · 首批元老</div>
+                <label class="slider-label" for="param-c"><span>c (A₂₁)</span><span id="val-c">0.2</span></label>
+                <input type="range" id="param-c" min="-2" max="2" step="0.1" value="0.2">
               </div>
-            </div>
-            <p class="text-xs text-slate-300 leading-relaxed">
-              2026年首批核心元老成员，全力推动Y数事业蓬勃发展，在社团内外广受好评。
-            </p>
-          </div>
-
-          <!-- Prof 4 -->
-          <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 hover:border-slate-700 transition-all space-y-3">
-            <div class="flex items-center space-x-3">
-              <div class="w-12 h-12 rounded-xl bg-slate-800 text-slate-300 flex items-center justify-center font-bold text-lg font-mono">R</div>
               <div>
-                <h4 class="text-base font-bold text-white">劳力士教授 (Dc. Rolex)</h4>
-                <div class="text-xs text-slate-400 font-mono">艳数师范大学经济系</div>
-              </div>
-            </div>
-            <p class="text-xs text-slate-300 leading-relaxed">
-              现担任主讲教授工作，曾获得“最受学生爱戴奖”，精通数理经济与博弈矩阵。
-            </p>
-          </div>
-
-          <!-- Prof 5 -->
-          <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 hover:border-slate-700 transition-all space-y-3">
-            <div class="flex items-center space-x-3">
-              <div class="w-12 h-12 rounded-xl bg-slate-800 text-slate-300 flex items-center justify-center font-bold text-lg font-mono">A</div>
-              <div>
-                <h4 class="text-base font-bold text-white">氨基酸教授 (Dc. AminoAcid)</h4>
-                <div class="text-xs text-slate-400 font-mono">艳数大学化学系 / 师大生物系</div>
-              </div>
-            </div>
-            <p class="text-xs text-slate-300 leading-relaxed">
-              横跨化学与生物学的复合型研讨学者，主讲跨学科分子反应与代数方程系统。
-            </p>
-          </div>
-
-          <!-- Prof 6 -->
-          <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 hover:border-slate-700 transition-all space-y-3">
-            <div class="flex items-center space-x-3">
-              <div class="w-12 h-12 rounded-xl bg-slate-800 text-slate-300 flex items-center justify-center font-bold text-lg font-mono">孙</div>
-              <div>
-                <h4 class="text-base font-bold text-white">孙教授 (Dc. Zhehan Sun)</h4>
-                <div class="text-xs text-slate-400 font-mono">艳数集团讲师团主讲教授</div>
-              </div>
-            </div>
-            <p class="text-xs text-slate-300 leading-relaxed">
-              获誉“Air Cup”，以特招身份加盟讲师团，主攻人体生理建模与连续动力学。
-            </p>
-          </div>
-
-          <!-- Student 1 -->
-          <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 hover:border-slate-700 transition-all space-y-3">
-            <div class="flex items-center space-x-3">
-              <div class="w-12 h-12 rounded-xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center font-bold text-lg font-mono">贾</div>
-              <div>
-                <h4 class="text-base font-bold text-white">贾响同学 (二号同学)</h4>
-                <div class="text-xs text-indigo-400 font-mono">艳数3+2贯通实验班优秀学子</div>
-              </div>
-            </div>
-            <p class="text-xs text-slate-300 leading-relaxed">
-              学习态度端正，勤奋认真，考入“艳数3+2贯通实验班”，获誉“二号同学”。
-            </p>
-          </div>
-
-          <!-- Student 2 -->
-          <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 hover:border-slate-700 transition-all space-y-3">
-            <div class="flex items-center space-x-3">
-              <div class="w-12 h-12 rounded-xl bg-purple-500/10 text-purple-400 flex items-center justify-center font-bold text-lg font-mono">诺</div>
-              <div>
-                <h4 class="text-base font-bold text-white">诺尔曼同学 (Stu. Norman)</h4>
-                <div class="text-xs text-purple-400 font-mono">艳数3+2贯通实验班优秀学子</div>
-              </div>
-            </div>
-            <p class="text-xs text-slate-300 leading-relaxed">
-              求知欲旺盛，严谨求实，深入参与矩阵计算与开源算法复现。
-            </p>
-          </div>
-
-          <!-- New Members -->
-          <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 hover:border-slate-700 transition-all space-y-3">
-            <div class="flex items-center space-x-3">
-              <div class="w-12 h-12 rounded-xl bg-pink-500/10 text-pink-400 flex items-center justify-center font-bold text-lg font-mono">新</div>
-              <div>
-                <h4 class="text-base font-bold text-white">柳如烟 & 贺靖雯 (特招新锐)</h4>
-                <div class="text-xs text-pink-400 font-mono">2026 特招选拔新生力量</div>
-              </div>
-            </div>
-            <p class="text-xs text-slate-300 leading-relaxed">
-              勤奋刻苦，严谨求实，主笔社团文学与社史文献，是蓬勃发展的坚实后备力量。
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Canva Suite Section: Permanent Canva Embed & Gallery -->
-    <section id="canva-suite" class="py-20 bg-slate-950 border-t border-slate-800">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="text-center max-w-3xl mx-auto mb-16">
-          <span class="text-xs font-mono text-pink-400 uppercase tracking-widest bg-pink-500/10 px-3 py-1 rounded-full border border-pink-500/20">Canva Permanent Design Hub</span>
-          <h2 class="text-3xl font-bold text-white mt-4">Canva 官方原案展厅与永久直连</h2>
-          <p class="text-slate-400 text-sm mt-3">
-            本部分直连 Canva 全球 CDN，<strong>无需依赖任何本地电脑或后台服务，全球随时随地 24/7 永不掉线直接打开</strong>。
-          </p>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <!-- Canva Interactive Viewer Link Box -->
-          <div class="lg:col-span-7 bg-slate-900/80 rounded-2xl border border-slate-800 p-6 space-y-4">
-            <div class="flex items-center justify-between text-xs font-mono text-slate-400">
-              <span class="flex items-center gap-1.5 text-pink-400 font-semibold">
-                <i class="fa-solid fa-cloud-check"></i> Canva Global CDN 托管
-              </span>
-              <span>14 Pages · Complete Lore</span>
-            </div>
-
-            <div class="p-6 rounded-xl bg-slate-950 border border-slate-800 text-center space-y-4">
-              <div class="text-4xl text-pink-500">🎨</div>
-              <h3 class="text-xl font-bold text-white">《Y性代数·不止Y数》官方 Canva 原案演示</h3>
-              <p class="text-xs text-slate-400 max-w-md mx-auto leading-relaxed">
-                包含全部 14 页完整高清内容：封面索引、Beta 0.2.3 公告、三大学校四大学院、王教授与教授团队传略、优秀学子、文学后宫传、工作时间与月月办公室。
-              </p>
-              <div class="flex flex-wrap justify-center gap-3 pt-2">
-                <a href="https://www.canva.com/d/SoTA5LTm6nnC3Fp" target="_blank" class="btn-primary px-6 py-3 rounded-xl text-sm font-semibold flex items-center space-x-2 shadow-lg">
-                  <i class="fa-solid fa-play"></i>
-                  <span>立即全屏浏览 Canva 原版 14 页 (24/7有效)</span>
-                </a>
-                <a href="https://www.canva.com/d/taYZEThAMVu58Ug" target="_blank" class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold border border-slate-700 flex items-center space-x-2">
-                  <i class="fa-solid fa-pen-to-square"></i>
-                  <span>进入 Canva 在线协同编辑</span>
-                </a>
+                <label class="slider-label" for="param-d"><span>d (A₂₂)</span><span id="val-d">1.2</span></label>
+                <input type="range" id="param-d" min="-2" max="2" step="0.1" value="1.2">
               </div>
             </div>
 
-            <div class="grid grid-cols-3 gap-3 text-center text-[11px] text-slate-400 font-mono">
-              <div class="p-2.5 rounded-lg bg-slate-950/60 border border-slate-800">
-                <div class="text-white font-bold">14 页</div>
-                <div>完整页面架构</div>
+            <div class="readout-stack font-mono">
+              <div class="readout-row">
+                <span style="color:var(--text-muted);">行列式 det(A)</span>
+                <span id="lab-det" style="color:#6ee7b7;font-weight:700;">1.10</span>
               </div>
-              <div class="p-2.5 rounded-lg bg-slate-950/60 border border-slate-800">
-                <div class="text-emerald-400 font-bold">100%</div>
-                <div>全球CDN直连</div>
+              <div class="readout-row">
+                <span style="color:var(--text-muted);">矩阵的迹 tr(A)</span>
+                <span id="lab-trace" style="color:var(--accent-cyan-light);font-weight:700;">2.20</span>
               </div>
-              <div class="p-2.5 rounded-lg bg-slate-950/60 border border-slate-800">
-                <div class="text-purple-400 font-bold">Beta 0.2.3</div>
-                <div>已同频校准</div>
-              </div>
-            </div>
-          </div>
-
-          <!-- New Generated Poster Link Box -->
-          <div class="lg:col-span-5 bg-slate-900/80 rounded-2xl border border-slate-800 p-6 space-y-4">
-            <span class="text-xs font-mono text-indigo-400 font-semibold uppercase">刚生成的官方招新海报</span>
-            <h3 class="text-lg font-bold text-white">Y性代数·不止Y数 招新宣传海报</h3>
-            <p class="text-xs text-slate-300 leading-relaxed">
-              刚刚通过已绑定的 Canva MCP 工具在您的账户下自动建立并生成的配套学术海报，具备印刷级 A4 分辨率与可编辑图层。
-            </p>
-            <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
-              <div class="text-xs text-slate-400 font-mono">海报编号: <span class="text-pink-300">DAHaO8nKCWs</span></div>
-              <div class="flex gap-2">
-                <a href="https://canva.link/kvxpxis7fljrlnw" target="_blank" class="flex-1 btn-primary py-2.5 rounded-lg text-xs font-semibold text-center">
-                  在 Canva 中查看海报
-                </a>
-                <a href="https://www.canva.com/d/RoZAHo_Rk6JYoY4" target="_blank" class="px-3 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700">
-                  <i class="fa-solid fa-eye"></i>
-                </a>
+              <div class="readout-row">
+                <span style="color:var(--text-muted);">特征值 λ₁, λ₂</span>
+                <span id="lab-eigen" style="color:#c4b5fd;font-weight:700;">1.46, 0.74</span>
               </div>
             </div>
           </div>
@@ -579,363 +614,155 @@
       </div>
     </section>
 
-    <!-- Permanent 24/7 Cloud Access & Zero-Downtime Architecture Section -->
-    <section id="cloud-deploy" class="py-20 bg-gradient-to-b from-slate-950 to-slate-900 border-t border-slate-800">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="text-center max-w-3xl mx-auto mb-16">
-          <span class="text-xs font-mono text-emerald-400 uppercase tracking-widest bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/20">24/7 Availability</span>
-          <h2 class="text-3xl font-bold text-white mt-4">任意时间都能正常访问方案（电脑关机不失效）</h2>
-          <p class="text-slate-400 text-sm mt-3 leading-relaxed">
-            解答您的核心关切：为什么之前退出 Gemini 或关闭电脑会失效？如何让网站像百度、Canva 一样 365 天永不离线？
-          </p>
+    <!-- Literature Showcase: 艳月后宫传 -->
+    <section id="literature" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow purple">Literary Works</span>
+          <h2 class="section-title">小说鉴赏：《艳月后宫传》</h2>
+          <p class="section-desc">学术思辨之余的社团同人文学创作，记录鲜活幽默的同侪日常。</p>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <!-- Explanation 1 -->
-          <div class="p-6 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-4">
-            <div class="w-12 h-12 rounded-xl bg-rose-500/10 text-rose-400 flex items-center justify-center text-xl">
-              <i class="fa-solid fa-triangle-exclamation"></i>
-            </div>
-            <h4 class="text-lg font-bold text-white">为何本地隧道会因关机失效？</h4>
-            <p class="text-xs text-slate-400 leading-relaxed">
-              此前提供的 <code>trycloudflare.com</code> 临时公网地址，本质是借助本地 Mac 运行的 Python 和隧道转发。<strong>当您退出 Gemini、休眠或彻底关闭电脑后，电脑 CPU 停转，本地服务即刻停止</strong>，外界访问便会出现 502/504 错误。
-            </p>
-          </div>
-
-          <!-- Explanation 2: Canva Native 24/7 -->
-          <div class="p-6 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-4">
-            <div class="w-12 h-12 rounded-xl bg-pink-500/10 text-pink-400 flex items-center justify-center text-xl">
-              <i class="fa-solid fa-globe"></i>
-            </div>
-            <h4 class="text-lg font-bold text-white">方案一：Canva 官方网页托管 (现成24/7)</h4>
-            <p class="text-xs text-slate-400 leading-relaxed">
-              您的社团原案 <code>DAHY7U3hoeM</code> 已由 Canva 官方云端集群永久托管。无论是手机还是任何电脑，<strong>随时点开 <a href="https://www.canva.com/d/SoTA5LTm6nnC3Fp" target="_blank" class="text-pink-400 underline">Canva 官方链接</a> 均 100% 正常打开</strong>，完全不消耗您本地电量与资源。
-            </p>
-          </div>
-
-          <!-- Explanation 3: Cloud Database & Platform -->
-          <div class="p-6 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-4">
-            <div class="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-xl">
-              <i class="fa-solid fa-server"></i>
-            </div>
-            <h4 class="text-lg font-bold text-white">方案二：免费云端部署（用户信息库永续）</h4>
-            <p class="text-xs text-slate-400 leading-relaxed">
-              针对需要<strong>账号注册/登录与管理员信息库增删成员</strong>的动态功能，推荐直接部署至 <strong>Render / Vercel / Netlify / Supabase</strong> 等永久免费云平台，或上传至 GitHub Pages，实现全球 24/7 无人值守永不断线。
-            </p>
-          </div>
-        </div>
-
-        <!-- 1-Click Cloud Deployment Guides -->
-        <div class="mt-12 p-8 rounded-3xl bg-slate-950 border border-slate-800 space-y-6">
-          <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div class="lit-card">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
             <div>
-              <h3 class="text-xl font-bold text-white">🚀 3分钟免费云端永久上线指引</h3>
-              <p class="text-xs text-slate-400 mt-1">本项目已做完全静态/Serverless兼容封装，可一键部署至国际主流免费云服务商：</p>
-            </div>
-            <span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 font-mono text-xs border border-emerald-500/30">
-              永久免费 · 独立云端运行
-            </span>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-            <div class="p-4 rounded-xl bg-slate-900 border border-slate-800 space-y-2">
-              <div class="font-bold text-white flex items-center space-x-2">
-                <span class="w-6 h-6 rounded-full bg-indigo-500/20 text-indigo-400 flex items-center justify-center">1</span>
-                <span>部署到 Render.com (免费支持 Python + SQLite/Postgres)</span>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+                <span class="mini-tag font-mono" style="color:#e9d5ff;border-color:rgba(139,92,246,0.4);">作者：captain黎</span>
+                <span class="mini-tag font-mono">整理编纂：HJW</span>
+                <span class="mini-tag font-mono">灵感起源：柳如烟</span>
               </div>
-              <p class="text-slate-400">
-                注册并登录 Render.com，新建 Web Service，将本目录推送到 GitHub 关联，Build Command 填 <code>pip install -r requirements.txt</code>，Start Command 填 <code>python server.py</code>。即可获得终身免费的 <code>https://yxingdaishu.onrender.com</code> 地址！
-              </p>
+              <h3 style="font-size:1.35rem;font-weight:800;">主要人物设定一览</h3>
             </div>
-
-            <div class="p-4 rounded-xl bg-slate-900 border border-slate-800 space-y-2">
-              <div class="font-bold text-white flex items-center space-x-2">
-                <span class="w-6 h-6 rounded-full bg-purple-500/20 text-purple-400 flex items-center justify-center">2</span>
-                <span>部署到 Vercel / Netlify + Supabase 云数据库</span>
-              </div>
-              <p class="text-slate-400">
-                将前端静态文件 <code>static/</code> 拖入 Netlify Drop 或 Vercel，搭配免费的 Supabase 云数据库进行纯邮箱身份验证。全球 CDN 秒开，永远不因本地机器关机而中断。
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Literature Section: 艳月后宫传 -->
-    <section id="literature" class="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex flex-col md:flex-row md:items-end justify-between mb-12">
-        <div>
-          <span class="text-xs font-mono text-purple-400 uppercase tracking-widest bg-purple-500/10 px-3 py-1 rounded-full border border-purple-500/20">Literary Heritage</span>
-          <h2 class="text-3xl font-bold text-white mt-4">社团文学作品鉴赏</h2>
-        </div>
-        <p class="text-slate-400 text-sm mt-4 md:mt-0">
-          严谨学术研讨之余的艺术人文创作 · 收录于 Canva 原案 Page 9
-        </p>
-      </div>
-
-      <div class="p-8 rounded-3xl bg-slate-900/70 border border-slate-800 relative overflow-hidden">
-        <div class="absolute -right-8 -bottom-8 text-9xl text-purple-500/5 font-serif select-none pointer-events-none">书</div>
-        
-        <div class="max-w-3xl space-y-4">
-          <div class="flex items-center space-x-3 text-xs text-purple-300 font-mono">
-            <span class="px-2.5 py-0.5 rounded bg-purple-500/20 border border-purple-500/30">文学经典</span>
-            <span>作者: captain黎</span>
-            <span>Made By: HJW</span>
-            <span>灵感起源: 柳如烟</span>
-          </div>
-
-          <h3 class="text-2xl font-bold text-white">《艳月后宫传》节选与人物志</h3>
-          <p class="text-xs text-slate-300 leading-relaxed font-sans">
-            社团青年学子在学术交流间隙创作的趣味跨界文学小品。融合历史演义、多主线人设与戏谑反差，生动折射出社团内部轻松包容、亲切融洽的同侪文化。
-          </p>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 text-xs font-sans">
-            <div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800">
-              <span class="font-bold text-indigo-300">贾x (端妃)</span>: 养生端庄，速度极快，常与皇上比拼，被后宫姐妹调侃为“二号同学”。
-            </div>
-            <div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800">
-              <span class="font-bold text-purple-300">球球 (答应)</span>: 活泼开朗，众多姐妹皆喜之，青梅竹马，一见钟情。
-            </div>
-            <div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800">
-              <span class="font-bold text-pink-300">牟br (贤妃)</span>: 琴棋书画样样精通，每每深夜研讨，志同道合。
-            </div>
-            <div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800">
-              <span class="font-bold text-amber-300">王hr (九王爷)</span>: 相爱相杀，刚直不阿，在研讨争鸣中各展宏图。
-            </div>
-          </div>
-
-          <div class="pt-4">
-            <a href="https://www.canva.com/d/SoTA5LTm6nnC3Fp#page-6" target="_blank" class="text-xs text-purple-400 hover:text-purple-300 font-semibold flex items-center space-x-1.5">
-              <span>在 Canva 原案中查阅完整文学典藏</span>
-              <i class="fa-solid fa-arrow-up-right-from-square"></i>
-            </a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Interactive Matrix & Geometry Playground -->
-    <section id="playground" class="py-20 bg-slate-900/50 border-t border-slate-800">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="text-center max-w-2xl mx-auto mb-12">
-          <span class="text-xs font-mono text-cyan-400 uppercase tracking-widest bg-cyan-500/10 px-3 py-1 rounded-full border border-cyan-500/20">Interactive Lab</span>
-          <h2 class="text-3xl font-bold text-white mt-4">代数视界：高维直觉实验台</h2>
-          <p class="text-slate-400 text-sm mt-3">
-            直观理解线性变换：观察方阵是如何拉伸单位圆、旋转基底向量并决定特征值方向的。
-          </p>
-        </div>
-
-        <div class="bg-slate-950 rounded-2xl border border-slate-800 p-6 lg:p-8 shadow-2xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <!-- Canvas Visual -->
-          <div class="lg:col-span-7 flex flex-col items-center">
-            <div class="w-full relative">
-              <canvas id="lab-canvas" width="560" height="400" class="w-full bg-slate-900/90 rounded-xl border border-slate-800 shadow-inner"></canvas>
-              <div class="absolute bottom-3 left-4 text-xs font-mono text-slate-400 flex items-center space-x-3">
-                <span class="flex items-center"><span class="w-3 h-1 bg-red-400 mr-1.5 rounded"></span> 基底 î 映射</span>
-                <span class="flex items-center"><span class="w-3 h-1 bg-emerald-400 mr-1.5 rounded"></span> 基底 ĵ 映射</span>
-                <span class="flex items-center"><span class="w-3 h-1 bg-indigo-400 mr-1.5 rounded"></span> 变换后椭圆</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Controls & Math Readouts -->
-          <div class="lg:col-span-5 space-y-6">
-            <div class="bg-slate-900 p-5 rounded-xl border border-slate-800">
-              <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-4 flex justify-between items-center">
-                <span>矩阵参数调节 [a, b; c, d]</span>
-                <button onclick="resetLabMatrix()" class="text-indigo-400 hover:text-indigo-300 text-xs">重置为单位阵</button>
-              </div>
-
-              <div class="grid grid-cols-2 gap-4">
-                <div>
-                  <label class="text-xs font-mono text-slate-300 flex justify-between">a: <span id="val-a">1.0</span></label>
-                  <input type="range" id="param-a" min="-2" max="2" step="0.1" value="1.0" class="w-full accent-indigo-500">
-                </div>
-                <div>
-                  <label class="text-xs font-mono text-slate-300 flex justify-between">b: <span id="val-b">0.5</span></label>
-                  <input type="range" id="param-b" min="-2" max="2" step="0.1" value="0.5" class="w-full accent-indigo-500">
-                </div>
-                <div>
-                  <label class="text-xs font-mono text-slate-300 flex justify-between">c: <span id="val-c">0.2</span></label>
-                  <input type="range" id="param-c" min="-2" max="2" step="0.1" value="0.2" class="w-full accent-indigo-500">
-                </div>
-                <div>
-                  <label class="text-xs font-mono text-slate-300 flex justify-between">d: <span id="val-d">1.2</span></label>
-                  <input type="range" id="param-d" min="-2" max="2" step="0.1" value="1.2" class="w-full accent-indigo-500">
-                </div>
-              </div>
-            </div>
-
-            <!-- Mathematical Invariants -->
-            <div class="space-y-3 font-mono text-xs">
-              <div class="p-3 bg-slate-900/60 rounded-lg border border-slate-800 flex justify-between items-center">
-                <span class="text-slate-400">行列式 det(A) (面积缩放比):</span>
-                <span id="lab-det" class="text-emerald-400 font-bold text-sm">1.10</span>
-              </div>
-              <div class="p-3 bg-slate-900/60 rounded-lg border border-slate-800 flex justify-between items-center">
-                <span class="text-slate-400">矩阵的迹 Trace(A):</span>
-                <span id="lab-trace" class="text-indigo-400 font-bold text-sm">2.20</span>
-              </div>
-              <div class="p-3 bg-slate-900/60 rounded-lg border border-slate-800 flex justify-between items-center">
-                <span class="text-slate-400">特征值估计 λ₁, λ₂:</span>
-                <span id="lab-eigen" class="text-purple-400 font-bold text-sm">1.46, 0.74</span>
-              </div>
-            </div>
-
-            <div class="p-3 rounded-lg bg-indigo-950/40 border border-indigo-800/40 text-xs text-indigo-300 leading-relaxed">
-              💡 <strong>研讨准则提示</strong>：允许打断，也要求把话说完。不同意要指出断点，而不是换一个更大的词！
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Seminars & Academic Salons -->
-    <section id="seminars" class="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex flex-col md:flex-row md:items-end justify-between mb-12">
-        <div>
-          <span class="text-xs font-mono text-emerald-400 uppercase tracking-widest bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/20">Academic Salons</span>
-          <h2 class="text-3xl font-bold text-white mt-4">学术研讨沙龙历程与预告</h2>
-        </div>
-        <div class="text-slate-400 text-sm mt-4 md:mt-0">
-          已成功举办 40+ 场深度论文研讨会 · 全程保留研读白皮书
-        </div>
-      </div>
-
-      <div id="seminars-container" class="space-y-6">
-        <div class="text-center py-10 text-slate-500">正在同步学术日程...</div>
-      </div>
-    </section>
-
-    <!-- Admin Member Management Section (管理员控制台) -->
-    <section id="admin-panel" class="py-20 border-t border-slate-800 bg-slate-950/90 relative">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        <!-- Admin Notice When Logged Out or Non-Admin -->
-        <div id="admin-gatekeeper" class="text-center py-16 px-6 rounded-3xl bg-slate-900/60 border border-slate-800 max-w-3xl mx-auto">
-          <div class="w-16 h-16 rounded-2xl bg-amber-500/10 text-amber-400 flex items-center justify-center text-3xl mx-auto mb-6 border border-amber-500/20">
-            <i class="fa-solid fa-user-shield"></i>
-          </div>
-          <h3 class="text-2xl font-bold text-white mb-2">社团用户信息库管理中心</h3>
-          <p class="text-slate-400 text-sm max-w-lg mx-auto mb-6 leading-relaxed">
-            此区域仅对<strong>信息库管理员</strong>开放。管理员享有在信息库中录入新成员、变更学术权限、停用及移出成员的最高操作权限。
-          </p>
-          <div class="flex flex-wrap justify-center gap-3">
-            <button onclick="fillAdminDemo()" class="btn-primary px-6 py-2.5 rounded-xl text-sm font-semibold shadow-md shadow-indigo-600/30 flex items-center space-x-2">
-              <i class="fa-solid fa-key"></i>
-              <span>管理员登录通道 (admin@yxingdaishu.org)</span>
+            <button type="button" id="toggle-lit-btn" onclick="toggleMoreLiterature()" class="btn btn-secondary btn-sm">
+              <span>展开全部人物志</span>
+              <i class="fa-solid fa-chevron-down"></i>
             </button>
-            <button onclick="openAuthModal('login')" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-medium transition-colors">
-              切换已有管理员邮箱登录
+          </div>
+
+          <div class="lit-grid">
+            <div class="lit-role-item">
+              <span class="lit-role-name">贾x（端妃）</span>养生端庄，推演与行动速度极快，常与皇上切磋比拼，熟悉后亲切可爱，被众人调侃为“二号同学”。
+            </div>
+            <div class="lit-role-item">
+              <span class="lit-role-name">球球（答应）</span>活泼开朗、能说会道、讨人喜爱，与皇上青梅竹马、志趣相投，在群体中人气极高。
+            </div>
+            <div class="lit-role-item">
+              <span class="lit-role-name">牟br（贤妃）</span>琴棋书画样样精通，常与皇上深夜探讨学问，志同道合，竹马二号。
+            </div>
+            <div class="lit-role-item">
+              <span class="lit-role-name">王hr（九王爷）</span>刚直潇洒，与圣上亦敌亦友、相爱相杀，在风云交锋间尽显锋芒。
+            </div>
+          </div>
+
+          <div id="lit-more-grid" class="lit-grid hidden" style="margin-top:14px;">
+            <div class="lit-role-item">
+              <span class="lit-role-name">李h &amp; szh</span>李h 坐镇中枢；szh 为天降才女，凭才华逐步脱颖而出，终成佳话。
+            </div>
+            <div class="lit-role-item">
+              <span class="lit-role-name">刘y（常在）</span>向往自在天地，历经出走与波折，故事线跌宕起伏。
+            </div>
+            <div class="lit-role-item">
+              <span class="lit-role-name">安太子 &amp; 诺2皇子</span>安太子随圣上研习指点江山；诺2皇子温婉好学，深受赏识。
+            </div>
+            <div class="lit-role-item">
+              <span class="lit-role-name">贺3皇子</span>秉笔直书，负责为社团文学卷宗记录这段妙趣横生的篇章。
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Admin Member Database Panel (Strictly visible ONLY when logged in as Admin) -->
+    <section id="admin-panel" class="section section-alt hidden">
+      <div class="container">
+        <div class="admin-toolbar">
+          <div>
+            <span class="eyebrow amber"><i class="fa-solid fa-shield-halved"></i> Admin Console</span>
+            <h2 class="section-title">社团成员信息库管理后台</h2>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <button type="button" onclick="openAddMemberModal()" class="btn btn-primary btn-sm">
+              <i class="fa-solid fa-user-plus"></i> 录入新成员
+            </button>
+            <button type="button" onclick="exportMembersCSV()" class="btn btn-secondary btn-sm">
+              <i class="fa-solid fa-file-export"></i> 导出 CSV
+            </button>
+            <button type="button" onclick="fetchAdminMembers()" class="btn btn-secondary btn-sm" title="刷新列表">
+              <i class="fa-solid fa-rotate-right"></i> 刷新
             </button>
           </div>
         </div>
 
-        <!-- Active Admin Dashboard (Visible only to admin) -->
-        <div id="admin-content" class="hidden space-y-8">
-          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-800">
-            <div>
-              <div class="flex items-center space-x-2">
-                <span class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-xs font-semibold border border-amber-500/30">
-                  <i class="fa-solid fa-shield-halved mr-1"></i> 最高信息库权限已激活
-                </span>
-                <span class="text-xs text-slate-400 font-mono">SQLite 数据库 · 严格邮箱认证</span>
-              </div>
-              <h2 class="text-3xl font-bold text-white mt-2">社团成员全量信息库管理控制台</h2>
-            </div>
-
-            <div class="flex items-center space-x-3">
-              <button onclick="openAddMemberModal()" class="btn-primary text-sm px-4 py-2.5 rounded-xl font-medium flex items-center space-x-2 shadow-lg shadow-indigo-500/25">
-                <i class="fa-solid fa-user-plus"></i>
-                <span>录入新成员</span>
-              </button>
-              <button onclick="exportMembersCSV()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium border border-slate-700 transition-colors flex items-center space-x-2">
-                <i class="fa-solid fa-file-export"></i>
-                <span>导出信息库 (CSV)</span>
-              </button>
-              <button onclick="fetchAdminMembers()" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm border border-slate-700" title="刷新成员列表">
-                <i class="fa-solid fa-rotate-right"></i>
-              </button>
-            </div>
-          </div>
-
-          <!-- Member Search & Quick Filter -->
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div class="relative md:col-span-2">
-              <i class="fa-solid fa-magnifying-glass absolute left-4 top-3.5 text-slate-500 text-sm"></i>
-              <input type="text" id="member-search-input" oninput="filterMembersTable()" placeholder="按成员邮箱、姓名或研讨兴趣搜索..." class="w-full bg-slate-900 border border-slate-800 rounded-xl pl-11 pr-4 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-indigo-500">
-            </div>
-            <div>
-              <select id="member-filter-role" onchange="filterMembersTable()" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-indigo-500">
-                <option value="all">所有身份角色 (全量)</option>
-                <option value="admin">仅管理员 (Admin)</option>
-                <option value="member">仅研讨成员 (Member)</option>
-              </select>
-            </div>
-          </div>
-
-          <!-- Members Table -->
-          <div class="bg-slate-900/80 rounded-2xl border border-slate-800 overflow-hidden shadow-xl">
-            <div class="overflow-x-auto">
-              <table class="w-full text-left text-sm text-slate-300">
-                <thead class="bg-slate-950/70 text-xs uppercase font-mono text-slate-400 border-b border-slate-800">
-                  <tr>
-                    <th scope="col" class="px-6 py-4">ID / 成员基本信息</th>
-                    <th scope="col" class="px-6 py-4">认证邮箱 (唯一标识)</th>
-                    <th scope="col" class="px-6 py-4">身份权限</th>
-                    <th scope="col" class="px-6 py-4">学术研讨方向</th>
-                    <th scope="col" class="px-6 py-4">账号状态</th>
-                    <th scope="col" class="px-6 py-4">注册/录入时间</th>
-                    <th scope="col" class="px-6 py-4 text-right">操作</th>
-                  </tr>
-                </thead>
-                <tbody id="members-table-body" class="divide-y divide-slate-800/60 font-sans">
-                  <!-- Injected via app.js -->
-                </tbody>
-              </table>
-            </div>
-            <div id="members-count-footer" class="px-6 py-3 bg-slate-950/50 border-t border-slate-800 text-xs text-slate-400 flex justify-between items-center">
-              <span>正在载入信息库数据...</span>
-            </div>
-          </div>
+        <div class="admin-filters">
+          <input type="text" id="member-search-input" oninput="filterMembersTable()" placeholder="按邮箱、姓名、院系或研究兴趣搜索..." class="form-input">
+          <select id="member-filter-role" onchange="filterMembersTable()" class="form-select">
+            <option value="all">全部角色权限</option>
+            <option value="admin">仅管理员 (Admin)</option>
+            <option value="member">仅研讨成员 (Member)</option>
+          </select>
         </div>
 
+        <div class="table-card">
+          <div class="table-scroll">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>成员 / 所属机构</th>
+                  <th>注册邮箱</th>
+                  <th>系统角色</th>
+                  <th>研讨方向</th>
+                  <th>状态</th>
+                  <th>加入时间</th>
+                  <th style="text-align:right;">管理操作</th>
+                </tr>
+              </thead>
+              <tbody id="members-table-body"></tbody>
+            </table>
+          </div>
+          <div id="members-count-footer" class="table-footer">
+            <span>正在加载成员记录...</span>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- Contact & Office Info Section (from Canva Page 10-11) -->
-    <section class="py-16 bg-slate-900/60 border-t border-slate-800 text-sm">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-3 gap-8">
-        <div class="p-6 rounded-2xl bg-slate-950/60 border border-slate-800 space-y-2">
-          <div class="text-xs font-mono text-indigo-400 font-semibold">创办地址 Address</div>
-          <div class="text-lg font-bold text-white flex items-center gap-2">
-            <span>月月办公室 🌛🌛’s office</span>
-          </div>
-          <p class="text-xs text-slate-400">呼和浩特市 (Hohhot) · 学术研讨总基地</p>
+    <!-- Contact & Office Hours (from Canva Slide 14) -->
+    <section id="contact" class="section section-alt">
+      <div class="container">
+        <div class="section-header center">
+          <span class="eyebrow">Join &amp; Contact</span>
+          <h2 class="section-title">共同进步，展望未来 · Let's Plan Your Next Study</h2>
+          <p class="section-desc">欢迎志同道合的伙伴通过电子邮箱注册加入，或前往月月办公室线下交流。</p>
         </div>
 
-        <div class="p-6 rounded-2xl bg-slate-950/60 border border-slate-800 space-y-2">
-          <div class="text-xs font-mono text-purple-400 font-semibold">联系方式 Contact</div>
-          <div class="text-xs text-slate-200 space-y-1">
-            <div class="flex items-center gap-2">
-              <i class="fa-solid fa-envelope text-indigo-400"></i>
-              <span>邮箱: <a href="mailto:lihe060222@gmail.com" class="text-indigo-300 underline font-mono">lihe060222@gmail.com</a></span>
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-icon">
+              <i class="fa-solid fa-location-dot"></i>
             </div>
-            <div class="flex items-center gap-2">
-              <i class="fa-solid fa-phone text-indigo-400"></i>
-              <span>手机号: <span class="font-mono text-indigo-300">18047160560</span></span>
-            </div>
+            <h3 class="card-title">创办地址 Address</h3>
+            <p class="card-text" style="font-weight:600;color:#ffffff;margin-bottom:4px;">月月办公室 🌛🌛’s office</p>
+            <p class="card-text">呼和浩特市 (Hohhot) · 社团线下研讨与学术接待处</p>
           </div>
-        </div>
 
-        <div class="p-6 rounded-2xl bg-slate-950/60 border border-slate-800 space-y-2">
-          <div class="text-xs font-mono text-emerald-400 font-semibold">接待时间 Office Hours</div>
-          <div class="text-xs text-slate-300 space-y-0.5 font-mono">
-            <div>周一 (Mon): 8am – 7pm</div>
-            <div>周二至周三: 8am – 5pm</div>
-            <div>周四 (Thu): 8am – 7pm</div>
-            <div>周五 (Fri): 8am – 5pm</div>
+          <div class="card">
+            <div class="card-icon indigo">
+              <i class="fa-solid fa-envelope-open-text"></i>
+            </div>
+            <h3 class="card-title">联系方式 Contact</h3>
+            <p class="card-text">电子邮箱：<a href="mailto:lihe060222@gmail.com" class="font-mono" style="color:var(--accent-cyan-light);text-decoration:underline;">lihe060222@gmail.com</a></p>
+            <p class="card-text" style="margin-top:6px;">联系电话：<span class="font-mono" style="color:#e2e8f0;">18047160560</span></p>
+          </div>
+
+          <div class="card">
+            <div class="card-icon purple">
+              <i class="fa-regular fa-clock"></i>
+            </div>
+            <h3 class="card-title">工作时间 Office Hours</h3>
+            <div class="card-text font-mono" style="font-size:12.5px;line-height:1.8;">
+              <div>周一 / 周四：08:00 – 19:00</div>
+              <div>周二 / 周三 / 周五：08:00 – 17:00</div>
+            </div>
           </div>
         </div>
       </div>
@@ -943,157 +770,261 @@
   </main>
 
   <!-- Footer -->
-  <footer class="bg-slate-950 border-t border-slate-900 py-12 text-slate-500 text-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
-      <div class="flex items-center space-x-3">
-        <div class="w-8 h-8 rounded-lg bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center font-mono font-bold text-indigo-400">Y</div>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <img src="/assets/club-emblem.png" alt="徽章" style="width:34px;height:34px;border-radius:50%;background:#fff;padding:1.5px;">
         <div>
-          <div class="text-slate-300 font-semibold">Y性代数·不止Y数 学术研讨社团</div>
-          <div class="text-xs text-slate-500">共同进步，展望未来 · 让世界再一次伟大</div>
+          <div style="color:#e2e8f0;font-weight:700;">Y性代数·不止Y数 学术研讨社团</div>
+          <div style="font-size:12px;">历届优秀主指导讲师致敬：王教授 · 李教授</div>
         </div>
       </div>
-      <div class="text-xs text-center md:text-right space-y-1">
-        <p>© 2026 Y-Linear Algebra Academic Society. All rights reserved.</p>
-        <p class="font-mono text-slate-600">Powered by Canva MCP Suite & Python Cloud Database</p>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:16px;">
+        <span>© 2026 Y性代数·不止Y数 版权所有</span>
+        <button type="button" onclick="openAdminLoginShortcut()" style="color:var(--text-muted);font-size:12px;text-decoration:underline;">管理员入口</button>
       </div>
     </div>
   </footer>
 
-  <!-- Modal: Auth (Login & Register) - Email Only -->
-  <div id="auth-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md hidden">
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md p-6 sm:p-8 relative shadow-2xl animate-in">
-      <button onclick="closeAuthModal()" class="absolute top-5 right-5 text-slate-400 hover:text-white transition-colors">
-        <i class="fa-solid fa-xmark text-lg"></i>
+  <!-- ========================================================================
+       Modal 1: Login & Email Registration (#auth-modal)
+       ======================================================================== -->
+  <div id="auth-modal" class="modal-backdrop hidden" onclick="handleBackdropClick(event, 'auth-modal')">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+      <button type="button" onclick="closeAuthModal()" class="modal-close" aria-label="关闭弹窗">
+        <i class="fa-solid fa-xmark"></i>
       </button>
 
-      <!-- Tabs -->
-      <div class="flex border-b border-slate-800 mb-6 font-medium text-sm">
-        <button id="tab-login" onclick="switchAuthTab('login')" class="flex-1 pb-3 text-center border-b-2 border-indigo-500 text-white font-semibold">
-          邮箱登录
-        </button>
-        <button id="tab-register" onclick="switchAuthTab('register')" class="flex-1 pb-3 text-center border-b-2 border-transparent text-slate-400 hover:text-slate-200">
-          注册加入 (仅支持邮箱)
-        </button>
+      <div class="auth-tabs" id="auth-modal-title">
+        <button type="button" id="tab-login" class="auth-tab active" onclick="switchAuthTab('login')">邮箱账号登录</button>
+        <button type="button" id="tab-register" class="auth-tab" onclick="switchAuthTab('register')">新用户邮箱注册</button>
       </div>
 
-      <!-- Auth Form -->
-      <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+      <div id="auth-error-box" class="form-error-banner hidden" style="margin-bottom:16px;"></div>
+
+      <!-- Dedicated Login Form -->
+      <form id="login-form" class="form-stack" onsubmit="handleLoginSubmit(event)">
         <div>
-          <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
-            认证电子邮箱 (Email) <span class="text-rose-400">*</span>
-          </label>
-          <div class="relative">
-            <i class="fa-solid fa-envelope absolute left-3.5 top-3 text-slate-500 text-sm"></i>
-            <input type="email" id="auth-email" required placeholder="your.name@academic.edu" class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500 transition-colors">
-          </div>
-          <p class="text-[11px] text-slate-400 mt-1">※ 社团系统严格仅支持有效邮箱作为唯一身份凭据</p>
-        </div>
-
-        <!-- Name & Interest (Visible on Register) -->
-        <div id="register-fields" class="space-y-4 hidden">
-          <div>
-            <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
-              成员姓名 / 学术代号 <span class="text-rose-400">*</span>
-            </label>
-            <div class="relative">
-              <i class="fa-solid fa-user absolute left-3.5 top-3 text-slate-500 text-sm"></i>
-              <input type="text" id="auth-name" placeholder="例如：李代数 / 矩阵探索者" class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500">
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
-              研讨兴趣方向 / 所属学院
-            </label>
-            <input type="text" id="auth-interest" placeholder="例如：艳系数学类学院 / LoRA 与低秩分解" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500">
-          </div>
+          <label class="form-label" for="login-email">电子邮箱 <span class="req">*</span></label>
+          <input type="email" id="login-email" class="form-input" required autocomplete="email" placeholder="name@example.com">
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
-            账号密码 <span class="text-rose-400">*</span>
-          </label>
-          <div class="relative">
-            <i class="fa-solid fa-lock absolute left-3.5 top-3 text-slate-500 text-sm"></i>
-            <input type="password" id="auth-password" required minlength="6" placeholder="至少6位密码" class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500">
+          <label class="form-label" for="login-password">登录密码 <span class="req">*</span></label>
+          <div class="input-wrap">
+            <input type="password" id="login-password" class="form-input has-toggle" required minlength="6" autocomplete="current-password" placeholder="请输入账号密码">
+            <button type="button" class="pwd-toggle-btn" onclick="togglePasswordVisibility('login-password', this)">显示</button>
           </div>
         </div>
 
-        <button type="submit" id="auth-submit-btn" class="w-full btn-primary py-3 rounded-xl font-semibold shadow-lg shadow-indigo-500/25 mt-2">
+        <button type="submit" id="login-submit-btn" class="btn btn-primary w-full" style="margin-top:6px;padding:12px;">
           立即登录
         </button>
 
-        <div class="text-center pt-2">
-          <button type="button" onclick="fillAdminDemo()" class="text-xs text-amber-400 hover:text-amber-300 underline font-mono">
-            [快捷通道] 自动填入系统管理员邮箱 (密码需手动输入)
-          </button>
+        <div style="text-align:center;font-size:12.5px;color:var(--text-muted);">
+          还没有社团账号？
+          <button type="button" onclick="switchAuthTab('register')" style="color:var(--accent-cyan-light);font-weight:600;">使用邮箱免费注册</button>
         </div>
       </form>
-    </div>
-  </div>
 
-  <!-- Modal: Admin Add Member -->
-  <div id="add-member-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md hidden">
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-lg p-6 sm:p-8 relative shadow-2xl">
-      <button onclick="closeAddMemberModal()" class="absolute top-5 right-5 text-slate-400 hover:text-white">
-        <i class="fa-solid fa-xmark text-lg"></i>
-      </button>
-
-      <div class="flex items-center space-x-3 mb-6">
-        <div class="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center">
-          <i class="fa-solid fa-user-plus"></i>
-        </div>
+      <!-- Dedicated Email Registration Form -->
+      <form id="register-form" class="form-stack hidden" onsubmit="handleRegisterSubmit(event)">
         <div>
-          <h3 class="text-lg font-bold text-white">管理员录入新成员</h3>
-          <p class="text-xs text-slate-400">录入后该成员即可直接使用邮箱及设置的密码登录</p>
-        </div>
-      </div>
-
-      <form onsubmit="handleAdminAddMember(event)" class="space-y-4">
-        <div>
-          <label class="block text-xs font-semibold text-slate-300 uppercase mb-1">
-            成员邮箱 (认证凭证) <span class="text-rose-400">*</span>
-          </label>
-          <input type="email" id="new-member-email" required placeholder="member@institution.edu" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500">
+          <label class="form-label" for="reg-email">注册电子邮箱 <span class="req">*</span></label>
+          <input type="email" id="reg-email" class="form-input" required autocomplete="email" placeholder="your.name@example.com">
+          <div class="form-hint">使用有效电子邮箱作为您的唯一登录账号</div>
         </div>
 
-        <div class="grid grid-cols-2 gap-4">
+        <div class="form-row-2">
           <div>
-            <label class="block text-xs font-semibold text-slate-300 uppercase mb-1">姓名 / 代号 <span class="text-rose-400">*</span></label>
-            <input type="text" id="new-member-name" required placeholder="例如：张特征" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500">
+            <label class="form-label" for="reg-name">姓名 / 学术代号 <span class="req">*</span></label>
+            <input type="text" id="reg-name" class="form-input" required maxlength="40" placeholder="如：林矩阵">
           </div>
+
           <div>
-            <label class="block text-xs font-semibold text-slate-300 uppercase mb-1">系统身份权限</label>
-            <select id="new-member-role" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500">
-              <option value="member">学术研讨成员 (Member)</option>
-              <option value="admin">信息库管理员 (Admin)</option>
+            <label class="form-label" for="reg-affiliation">所属学校 / 学院</label>
+            <select id="reg-affiliation" class="form-select">
+              <option value="艳系数学类学院">艳系数学类学院</option>
+              <option value="月系数学类学院">月系数学类学院</option>
+              <option value="佳系生物学院">佳系生物学院</option>
+              <option value="静系化学学院">静系化学学院</option>
+              <option value="艳数3+2贯通实验班">艳数3+2贯通实验班</option>
+              <option value="艳数大学">艳数大学</option>
+              <option value="艳数师范大学">艳数师范大学</option>
+              <option value="琥珀理工大学">琥珀理工大学</option>
+              <option value="校外与跨界研讨伙伴">校外与跨界研讨伙伴</option>
             </select>
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-300 uppercase mb-1">所属院系 / 研讨兴趣</label>
-          <input type="text" id="new-member-interest" placeholder="例如：艳系数学类学院 / 3+2贯通实验班" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500">
+          <label class="form-label" for="reg-interest">研讨兴趣方向（选填）</label>
+          <input type="text" id="reg-interest" class="form-input" maxlength="80" placeholder="如：线性代数、矩阵博弈、分子建模、文学创作">
         </div>
 
-        <div>
-          <label class="block text-xs font-semibold text-slate-300 uppercase mb-1">初始密码</label>
-          <input type="text" id="new-member-pwd" value="Member@2026" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500 font-mono">
-          <p class="text-[11px] text-slate-500 mt-1">成员可在登录后自行修改</p>
+        <div class="form-row-2">
+          <div>
+            <label class="form-label" for="reg-password">设置密码 <span class="req">*</span></label>
+            <div class="input-wrap">
+              <input type="password" id="reg-password" class="form-input has-toggle" required minlength="6" autocomplete="new-password" placeholder="至少 6 位字符">
+              <button type="button" class="pwd-toggle-btn" onclick="togglePasswordVisibility('reg-password', this)">显示</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="form-label" for="reg-confirm-password">确认密码 <span class="req">*</span></label>
+            <input type="password" id="reg-confirm-password" class="form-input" required minlength="6" autocomplete="new-password" placeholder="再次输入密码">
+          </div>
         </div>
 
-        <div class="flex justify-end space-x-3 pt-4 border-t border-slate-800">
-          <button type="button" onclick="closeAddMemberModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-sm hover:bg-slate-700">取消</button>
-          <button type="submit" class="btn-primary px-6 py-2 rounded-xl text-sm font-semibold shadow-md">确认录入信息库</button>
+        <button type="submit" id="register-submit-btn" class="btn btn-primary w-full" style="margin-top:6px;padding:12px;">
+          完成邮箱注册并加入社团
+        </button>
+
+        <div style="text-align:center;font-size:12.5px;color:var(--text-muted);">
+          已有社团账号？
+          <button type="button" onclick="switchAuthTab('login')" style="color:var(--accent-cyan-light);font-weight:600;">返回邮箱登录</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Toast Notification Container -->
-  <div id="toast-container" class="fixed bottom-6 right-6 z-50 space-y-3 pointer-events-none"></div>
+  <!-- ========================================================================
+       Modal 2: User Profile & Logout Center (#profile-modal)
+       ======================================================================== -->
+  <div id="profile-modal" class="modal-backdrop hidden" onclick="handleBackdropClick(event, 'profile-modal')">
+    <div class="modal-card wide" role="dialog" aria-modal="true">
+      <button type="button" onclick="closeProfileModal()" class="modal-close" aria-label="关闭个人中心">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
 
-  <!-- Scripts -->
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px;">
+        <div id="profile-modal-avatar" class="person-avatar font-mono" style="width:52px;height:52px;font-size:1.25rem;">Y</div>
+        <div>
+          <h3 id="profile-modal-title" style="font-size:1.2rem;font-weight:800;">个人社团名片</h3>
+          <div id="profile-modal-email" class="font-mono" style="font-size:12.5px;color:var(--accent-cyan-light);"></div>
+        </div>
+      </div>
+
+      <form id="profile-form" class="form-stack" onsubmit="handleProfileUpdate(event)">
+        <div class="form-row-2">
+          <div>
+            <label class="form-label" for="prof-name">姓名 / 学术代号 <span class="req">*</span></label>
+            <input type="text" id="prof-name" class="form-input" required maxlength="40">
+          </div>
+          <div>
+            <label class="form-label" for="prof-affiliation">所属学校 / 学院</label>
+            <input type="text" id="prof-affiliation" class="form-input" maxlength="60">
+          </div>
+        </div>
+
+        <div>
+          <label class="form-label" for="prof-interest">研讨兴趣方向</label>
+          <input type="text" id="prof-interest" class="form-input" maxlength="80">
+        </div>
+
+        <div>
+          <label class="form-label" for="prof-bio">个人简介</label>
+          <textarea id="prof-bio" rows="2" class="form-textarea" maxlength="240"></textarea>
+        </div>
+
+        <div style="padding-top:10px;border-top:1px solid var(--border-subtle);">
+          <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">修改登录密码（如不修改请留空）</div>
+          <div class="form-row-2">
+            <div>
+              <input type="password" id="prof-cur-pwd" class="form-input" placeholder="当前密码">
+            </div>
+            <div>
+              <input type="password" id="prof-new-pwd" class="form-input" minlength="6" placeholder="新密码（至少6位）">
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding-top:12px;border-top:1px solid var(--border-subtle);">
+          <button type="button" onclick="handleLogout()" class="btn btn-danger-soft btn-sm">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span>退出当前账号</span>
+          </button>
+          <div style="display:flex;gap:10px;">
+            <button type="button" onclick="closeProfileModal()" class="btn btn-secondary btn-sm">关闭</button>
+            <button type="submit" class="btn btn-primary btn-sm">保存资料</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       Modal 3: Admin Add Member (#add-member-modal)
+       ======================================================================== -->
+  <div id="add-member-modal" class="modal-backdrop hidden" onclick="handleBackdropClick(event, 'add-member-modal')">
+    <div class="modal-card wide" role="dialog" aria-modal="true">
+      <button type="button" onclick="closeAddMemberModal()" class="modal-close" aria-label="关闭录入弹窗">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <h3 style="font-size:1.2rem;font-weight:800;margin-bottom:4px;">管理员录入新成员</h3>
+      <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:18px;">录入后该成员可直接使用邮箱及初始密码登录系统。</p>
+
+      <form class="form-stack" onsubmit="handleAdminAddMember(event)">
+        <div>
+          <label class="form-label" for="new-member-email">成员电子邮箱 <span class="req">*</span></label>
+          <input type="email" id="new-member-email" class="form-input" required placeholder="member@example.com">
+        </div>
+
+        <div class="form-row-2">
+          <div>
+            <label class="form-label" for="new-member-name">姓名 / 代号 <span class="req">*</span></label>
+            <input type="text" id="new-member-name" class="form-input" required placeholder="如：张特征">
+          </div>
+          <div>
+            <label class="form-label" for="new-member-role">角色权限</label>
+            <select id="new-member-role" class="form-select">
+              <option value="member">研讨成员 (Member)</option>
+              <option value="admin">管理员 (Admin)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div>
+            <label class="form-label" for="new-member-affiliation">所属学院 / 机构</label>
+            <input type="text" id="new-member-affiliation" class="form-input" value="艳系数学类学院">
+          </div>
+          <div>
+            <label class="form-label" for="new-member-interest">研讨方向</label>
+            <input type="text" id="new-member-interest" class="form-input" placeholder="如：线性代数与证明推导">
+          </div>
+        </div>
+
+        <div>
+          <label class="form-label" for="new-member-pwd">初始登录密码 <span class="req">*</span></label>
+          <input type="text" id="new-member-pwd" class="form-input font-mono" required minlength="6" value="Member@2026">
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;gap:10px;padding-top:10px;">
+          <button type="button" onclick="closeAddMemberModal()" class="btn btn-secondary btn-sm">取消</button>
+          <button type="submit" class="btn btn-primary btn-sm">确认录入</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       Modal 4: Poster Fullscreen Lightbox (#poster-modal)
+       ======================================================================== -->
+  <div id="poster-modal" class="modal-backdrop hidden" onclick="handleBackdropClick(event, 'poster-modal')">
+    <div class="poster-lightbox-card">
+      <button type="button" onclick="closePosterModal()" class="modal-close" aria-label="关闭海报预览">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <img src="/assets/poster.jpg" alt="Y性代数·不止Y数 社团学术研讨招新海报高清大图">
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container"></div>
+
   <script src="/app.js"></script>
 </body>
 </html>

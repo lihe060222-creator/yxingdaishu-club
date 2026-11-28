@@ -1,66 +1,90 @@
 /**
- * Y性代数·不止Y数 (Y-Linear Algebra Society)
- * Client Application Logic: Auth (Email Only), Admin Member Management, Matrix Visualizer
+ * Y性代数·不止Y数 — Official Portal Client Application
+ * Features: Email Registration, Persistent Auth & Reliable Logout,
+ * Profile Management, Seminar RSVP, Admin Member Console, Matrix Lab
  */
 
-// Application State
+const TOKEN_STORAGE_KEY = 'y_auth_token';
+
 const state = {
-  token: localStorage.getItem('y_auth_token') || null,
+  token: localStorage.getItem(TOKEN_STORAGE_KEY) || null,
   user: null,
   members: [],
   seminars: [],
-  authMode: 'login' // 'login' or 'register'
+  authMode: 'login'
 };
 
 // ============================================================================
-// Initialization
+// Initialization & Global Shortcuts
 // ============================================================================
 document.addEventListener('DOMContentLoaded', () => {
-  initHeroCanvas();
   initLabCanvas();
   fetchStats();
-  fetchSeminars();
   checkAuth();
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeAuthModal();
+      closeProfileModal();
+      closeAddMemberModal();
+      closePosterModal();
+    }
+  });
 });
 
-// Toast Notifications
 function showToast(message, type = 'info') {
   const container = document.getElementById('toast-container');
   if (!container) return;
 
   const toast = document.createElement('div');
   toast.className = `toast-item toast-${type}`;
-  
-  let icon = 'fa-info-circle text-indigo-400';
-  if (type === 'success') icon = 'fa-check-circle text-emerald-400';
-  if (type === 'error') icon = 'fa-circle-exclamation text-rose-400';
+
+  let iconClass = 'fa-circle-info';
+  let iconColor = '#38bdf8';
+  if (type === 'success') {
+    iconClass = 'fa-circle-check';
+    iconColor = '#34d399';
+  } else if (type === 'error') {
+    iconClass = 'fa-circle-exclamation';
+    iconColor = '#fb7185';
+  }
 
   toast.innerHTML = `
-    <i class="fa-solid ${icon} mr-2.5 text-base"></i>
-    <span>${message}</span>
+    <i class="fa-solid ${iconClass}" style="color:${iconColor};font-size:16px;"></i>
+    <span>${escapeHtml(message)}</span>
   `;
 
   container.appendChild(toast);
   setTimeout(() => {
     toast.style.opacity = '0';
-    toast.style.transform = 'translateY(10px)';
-    toast.style.transition = 'all 0.3s ease';
-    setTimeout(() => toast.remove(), 300);
-  }, 3500);
+    toast.style.transform = 'translateY(8px)';
+    toast.style.transition = 'all 0.25s ease';
+    setTimeout(() => toast.remove(), 260);
+  }, 3400);
+}
+
+function authHeaders(extra = {}) {
+  const headers = { ...extra };
+  if (state.token) {
+    headers['Authorization'] = `Bearer ${state.token}`;
+  }
+  return headers;
+}
+
+function handleBackdropClick(event, modalId) {
+  if (event.target && event.target.id === modalId) {
+    document.getElementById(modalId).classList.add('hidden');
+  }
 }
 
 // ============================================================================
-// Authentication & User State (Strictly Email Based)
+// Authentication, Email Registration & Reliable Logout
 // ============================================================================
 async function checkAuth() {
-  if (!state.token) {
-    updateAuthUI(null);
-    return;
-  }
-
   try {
     const res = await fetch('/api/me', {
-      headers: { 'Authorization': `Bearer ${state.token}` }
+      headers: authHeaders(),
+      credentials: 'same-origin'
     });
     if (res.ok) {
       const data = await res.json();
@@ -70,193 +94,549 @@ async function checkAuth() {
         fetchAdminMembers();
       }
     } else {
-      localStorage.removeItem('y_auth_token');
-      state.token = null;
-      state.user = null;
+      clearClientAuthState();
       updateAuthUI(null);
     }
   } catch (err) {
-    console.error('Check auth failed:', err);
+    clearClientAuthState();
     updateAuthUI(null);
+  } finally {
+    fetchSeminars();
   }
+}
+
+function clearClientAuthState() {
+  localStorage.removeItem(TOKEN_STORAGE_KEY);
+  state.token = null;
+  state.user = null;
+  state.members = [];
 }
 
 function updateAuthUI(user) {
   const loggedOut = document.getElementById('auth-logged-out');
   const loggedIn = document.getElementById('auth-logged-in');
+  const mobileLoggedOut = document.getElementById('mobile-auth-logged-out');
+  const mobileLoggedIn = document.getElementById('mobile-auth-logged-in');
+  const heroLoggedOut = document.getElementById('hero-cta-logged-out');
+  const heroLoggedIn = document.getElementById('hero-cta-logged-in');
   const navAdminLink = document.getElementById('nav-admin-link');
   const mobileAdminLink = document.getElementById('mobile-admin-link');
-  const adminGatekeeper = document.getElementById('admin-gatekeeper');
-  const adminContent = document.getElementById('admin-content');
+  const adminPanel = document.getElementById('admin-panel');
 
   if (user) {
     loggedOut.classList.add('hidden');
     loggedIn.classList.remove('hidden');
+    mobileLoggedOut.classList.add('hidden');
+    mobileLoggedIn.classList.remove('hidden');
+    heroLoggedOut.classList.add('hidden');
+    heroLoggedIn.classList.remove('hidden');
 
-    document.getElementById('user-display-name').textContent = user.name || user.email.split('@')[0];
-    const roleText = document.getElementById('user-role-text');
+    const displayName = user.name || user.email.split('@')[0];
+    const initial = displayName.charAt(0).toUpperCase();
+
+    document.getElementById('user-avatar-initial').textContent = initial;
+    document.getElementById('user-display-name').textContent = displayName;
+    document.getElementById('mobile-user-name').textContent = `${displayName} · 个人中心`;
+    document.getElementById('hero-welcome-btn-text').textContent = `${displayName} · 个人社团名片`;
+
+    const roleChip = document.getElementById('user-role-text');
     if (user.role === 'admin') {
-      roleText.textContent = '信息库管理员';
-      roleText.className = 'text-xs px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 font-semibold';
+      roleChip.textContent = '管理员';
+      roleChip.className = 'user-role-chip admin';
       navAdminLink.classList.remove('hidden');
       mobileAdminLink.classList.remove('hidden');
-      adminGatekeeper.classList.add('hidden');
-      adminContent.classList.remove('hidden');
+      adminPanel.classList.remove('hidden');
     } else {
-      roleText.textContent = '研讨成员';
-      roleText.className = 'text-xs px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30';
+      roleChip.textContent = '研讨成员';
+      roleChip.className = 'user-role-chip';
       navAdminLink.classList.add('hidden');
       mobileAdminLink.classList.add('hidden');
-      adminGatekeeper.classList.remove('hidden');
-      adminContent.classList.add('hidden');
+      adminPanel.classList.add('hidden');
     }
   } else {
     loggedOut.classList.remove('hidden');
     loggedIn.classList.add('hidden');
+    mobileLoggedOut.classList.remove('hidden');
+    mobileLoggedIn.classList.add('hidden');
+    heroLoggedOut.classList.remove('hidden');
+    heroLoggedIn.classList.add('hidden');
     navAdminLink.classList.add('hidden');
     mobileAdminLink.classList.add('hidden');
-    adminGatekeeper.classList.remove('hidden');
-    adminContent.classList.add('hidden');
+    adminPanel.classList.add('hidden');
+  }
+}
+
+function setAuthError(msg) {
+  const box = document.getElementById('auth-error-box');
+  if (!box) return;
+  if (!msg) {
+    box.textContent = '';
+    box.classList.add('hidden');
+  } else {
+    box.textContent = msg;
+    box.classList.remove('hidden');
   }
 }
 
 function openAuthModal(mode = 'login') {
-  state.authMode = mode;
   switchAuthTab(mode);
   document.getElementById('auth-modal').classList.remove('hidden');
+  setTimeout(() => {
+    const firstInput = document.getElementById(mode === 'register' ? 'reg-email' : 'login-email');
+    if (firstInput) firstInput.focus();
+  }, 60);
 }
 
 function closeAuthModal() {
   document.getElementById('auth-modal').classList.add('hidden');
+  setAuthError('');
 }
 
 function switchAuthTab(mode) {
   state.authMode = mode;
+  setAuthError('');
+
   const tabLogin = document.getElementById('tab-login');
   const tabRegister = document.getElementById('tab-register');
-  const registerFields = document.getElementById('register-fields');
-  const submitBtn = document.getElementById('auth-submit-btn');
+  const loginForm = document.getElementById('login-form');
+  const registerForm = document.getElementById('register-form');
 
-  if (mode === 'login') {
-    tabLogin.className = 'flex-1 pb-3 text-center border-b-2 border-indigo-500 text-white font-semibold';
-    tabRegister.className = 'flex-1 pb-3 text-center border-b-2 border-transparent text-slate-400 hover:text-slate-200';
-    registerFields.classList.add('hidden');
-    submitBtn.textContent = '立即邮箱登录';
+  if (mode === 'register') {
+    tabRegister.classList.add('active');
+    tabLogin.classList.remove('active');
+    registerForm.classList.remove('hidden');
+    loginForm.classList.add('hidden');
   } else {
-    tabRegister.className = 'flex-1 pb-3 text-center border-b-2 border-indigo-500 text-white font-semibold';
-    tabLogin.className = 'flex-1 pb-3 text-center border-b-2 border-transparent text-slate-400 hover:text-slate-200';
-    registerFields.classList.remove('hidden');
-    submitBtn.textContent = '注册并加入社团 (邮箱认证)';
+    tabLogin.classList.add('active');
+    tabRegister.classList.remove('active');
+    loginForm.classList.remove('hidden');
+    registerForm.classList.add('hidden');
   }
 }
 
-async function handleAuthSubmit(e) {
-  e.preventDefault();
-  const email = document.getElementById('auth-email').value.trim();
-  const password = document.getElementById('auth-password').value;
-  const name = document.getElementById('auth-name') ? document.getElementById('auth-name').value.trim() : '';
-  const interest = document.getElementById('auth-interest') ? document.getElementById('auth-interest').value.trim() : '';
-
-  const endpoint = state.authMode === 'register' ? '/api/register' : '/api/login';
-  const payload = { email, password };
-  if (state.authMode === 'register') {
-    payload.name = name;
-    payload.academic_interest = interest;
+function togglePasswordVisibility(inputId, btn) {
+  const input = document.getElementById(inputId);
+  if (!input) return;
+  if (input.type === 'password') {
+    input.type = 'text';
+    btn.textContent = '隐藏';
+  } else {
+    input.type = 'password';
+    btn.textContent = '显示';
   }
+}
+
+async function handleLoginSubmit(e) {
+  e.preventDefault();
+  setAuthError('');
+
+  const email = document.getElementById('login-email').value.trim().toLowerCase();
+  const password = document.getElementById('login-password').value;
+  const submitBtn = document.getElementById('login-submit-btn');
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = '正在登录...';
 
   try {
-    const res = await fetch(endpoint, {
+    const res = await fetch('/api/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
+      credentials: 'same-origin',
+      body: JSON.stringify({ email, password })
     });
     const data = await res.json();
 
     if (!res.ok) {
-      showToast(data.error || '操作失败，请核对输入', 'error');
+      setAuthError(data.error || '登录失败，请检查邮箱和密码');
       return;
     }
 
     state.token = data.token;
     state.user = data.user;
-    localStorage.setItem('y_auth_token', data.token);
+    localStorage.setItem(TOKEN_STORAGE_KEY, data.token);
+
+    document.getElementById('login-form').reset();
     updateAuthUI(state.user);
     closeAuthModal();
+    showToast(data.message || '登录成功！', 'success');
 
-    showToast(data.message || '欢迎回来！', 'success');
+    fetchSeminars();
+    fetchStats();
+    if (state.user.role === 'admin') {
+      fetchAdminMembers();
+    }
+  } catch (err) {
+    setAuthError('网络连接异常，请稍后重试');
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = '立即登录';
+  }
+}
+
+async function handleRegisterSubmit(e) {
+  e.preventDefault();
+  setAuthError('');
+
+  const email = document.getElementById('reg-email').value.trim().toLowerCase();
+  const name = document.getElementById('reg-name').value.trim();
+  const affiliation = document.getElementById('reg-affiliation').value;
+  const academic_interest = document.getElementById('reg-interest').value.trim();
+  const password = document.getElementById('reg-password').value;
+  const confirm_password = document.getElementById('reg-confirm-password').value;
+  const submitBtn = document.getElementById('register-submit-btn');
+
+  const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+  if (!emailPattern.test(email)) {
+    setAuthError('请输入格式正确的电子邮箱地址（如 user@example.com）');
+    return;
+  }
+  if (!name) {
+    setAuthError('请填写您的姓名或学术代号');
+    return;
+  }
+  if (password.length < 6) {
+    setAuthError('密码长度至少需要 6 位字符');
+    return;
+  }
+  if (password !== confirm_password) {
+    setAuthError('两次输入的密码不一致，请重新确认');
+    return;
+  }
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = '正在创建账号...';
+
+  try {
+    const res = await fetch('/api/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify({
+        email,
+        name,
+        affiliation,
+        academic_interest,
+        password,
+        confirm_password
+      })
+    });
+    const data = await res.json();
+
+    if (!res.ok) {
+      setAuthError(data.error || '注册失败，请核对填写信息');
+      return;
+    }
+
+    state.token = data.token;
+    state.user = data.user;
+    localStorage.setItem(TOKEN_STORAGE_KEY, data.token);
+
+    document.getElementById('register-form').reset();
+    updateAuthUI(state.user);
+    closeAuthModal();
+    showToast(data.message || '注册成功，已自动登录！', 'success');
+
+    fetchSeminars();
+    fetchStats();
+  } catch (err) {
+    setAuthError('网络连接异常，请稍后重试');
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = '完成邮箱注册并加入社团';
+  }
+}
+
+async function handleLogout() {
+  const tokenToRevoke = state.token;
+
+  // Immediately clear client state & UI so logout feels instant and never gets stuck
+  clearClientAuthState();
+  closeProfileModal();
+  closeAddMemberModal();
+  updateAuthUI(null);
+
+  try {
+    await fetch('/api/logout', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(tokenToRevoke ? { 'Authorization': `Bearer ${tokenToRevoke}` } : {})
+      },
+      credentials: 'same-origin',
+      body: JSON.stringify({ token: tokenToRevoke || '' })
+    });
+  } catch (err) {
+    // Server revocation best-effort; local token & UI are already cleared
+  }
+
+  fetchSeminars();
+  if (window.location.hash === '#admin-panel') {
+    history.replaceState(null, '', window.location.pathname);
+  }
+  showToast('您已安全退出登录', 'info');
+}
+
+function openAdminLoginShortcut() {
+  if (state.user && state.user.role === 'admin') {
+    const panel = document.getElementById('admin-panel');
+    if (panel) panel.scrollIntoView({ behavior: 'smooth' });
+    return;
+  }
+  openAuthModal('login');
+  const emailInput = document.getElementById('login-email');
+  if (emailInput && !emailInput.value) {
+    emailInput.value = 'admin@yxingdaishu.org';
+  }
+  setTimeout(() => {
+    const pwd = document.getElementById('login-password');
+    if (pwd) pwd.focus();
+  }, 80);
+}
+
+// ============================================================================
+// User Profile Modal
+// ============================================================================
+function openProfileModal() {
+  if (!state.user) {
+    openAuthModal('login');
+    return;
+  }
+  const u = state.user;
+  document.getElementById('profile-modal-avatar').textContent = (u.name || u.email).charAt(0).toUpperCase();
+  document.getElementById('profile-modal-title').textContent = `${u.name} 的社团名片`;
+  document.getElementById('profile-modal-email').textContent = `${u.email} · ${u.role === 'admin' ? '信息库管理员' : '认证研讨成员'}`;
+
+  document.getElementById('prof-name').value = u.name || '';
+  document.getElementById('prof-affiliation').value = u.affiliation || '';
+  document.getElementById('prof-interest').value = u.academic_interest || '';
+  document.getElementById('prof-bio').value = u.bio || '';
+  document.getElementById('prof-cur-pwd').value = '';
+  document.getElementById('prof-new-pwd').value = '';
+
+  document.getElementById('profile-modal').classList.remove('hidden');
+}
+
+function closeProfileModal() {
+  document.getElementById('profile-modal').classList.add('hidden');
+}
+
+async function handleProfileUpdate(e) {
+  e.preventDefault();
+  if (!state.user) return;
+
+  const payload = {
+    name: document.getElementById('prof-name').value.trim(),
+    affiliation: document.getElementById('prof-affiliation').value.trim(),
+    academic_interest: document.getElementById('prof-interest').value.trim(),
+    bio: document.getElementById('prof-bio').value.trim(),
+    current_password: document.getElementById('prof-cur-pwd').value,
+    new_password: document.getElementById('prof-new-pwd').value
+  };
+
+  try {
+    const res = await fetch('/api/profile/update', {
+      method: 'POST',
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
+      credentials: 'same-origin',
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      showToast(data.error || '保存失败', 'error');
+      return;
+    }
+
+    state.user = data.user;
+    updateAuthUI(state.user);
+    closeProfileModal();
+    showToast(data.message || '个人资料已更新', 'success');
 
     if (state.user.role === 'admin') {
       fetchAdminMembers();
     }
-    fetchStats();
   } catch (err) {
-    showToast('网络请求错误，请稍后重试', 'error');
+    showToast('网络请求异常，请稍后再试', 'error');
   }
 }
 
-function fillAdminDemo() {
-  document.getElementById('auth-email').value = 'admin@yxingdaishu.org';
-  document.getElementById('auth-password').value = '';
-  openAuthModal('login');
-  setTimeout(() => {
-    const pwdInput = document.getElementById('auth-password');
-    if (pwdInput) pwdInput.focus();
-  }, 100);
-  showToast('已填入管理员邮箱：admin@yxingdaishu.org，请输入密码后登录', 'info');
+// ============================================================================
+// Mobile Menu, People Filter, Literature Toggle & Poster Lightbox
+// ============================================================================
+function toggleMobileMenu() {
+  document.getElementById('mobile-nav').classList.toggle('hidden');
 }
 
-async function handleLogout() {
-  try {
-    if (state.token) {
-      await fetch('/api/logout', {
-        method: 'POST',
-        headers: { 'Authorization': `Bearer ${state.token}` }
-      });
+function closeMobileMenu() {
+  document.getElementById('mobile-nav').classList.add('hidden');
+}
+
+function filterPeople(group, btn) {
+  document.querySelectorAll('.filter-tab').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+
+  document.querySelectorAll('.person-card').forEach(card => {
+    if (group === 'all' || card.dataset.group === group) {
+      card.classList.remove('hidden');
+    } else {
+      card.classList.add('hidden');
     }
-  } catch (e) {
+  });
+}
+
+function toggleMoreLiterature() {
+  const moreGrid = document.getElementById('lit-more-grid');
+  const btn = document.getElementById('toggle-lit-btn');
+  const isHidden = moreGrid.classList.toggle('hidden');
+  btn.innerHTML = isHidden
+    ? '<span>展开全部人物志</span> <i class="fa-solid fa-chevron-down"></i>'
+    : '<span>收起部分人物志</span> <i class="fa-solid fa-chevron-up"></i>';
+}
+
+function openPosterModal() {
+  document.getElementById('poster-modal').classList.remove('hidden');
+}
+
+function closePosterModal() {
+  document.getElementById('poster-modal').classList.add('hidden');
+}
+
+// ============================================================================
+// Stats & Seminars (with Real RSVP Toggle)
+// ============================================================================
+async function fetchStats() {
+  try {
+    const res = await fetch('/api/stats');
+    if (res.ok) {
+      const data = await res.json();
+      const elTotal = document.getElementById('stat-total-users');
+      if (elTotal) elTotal.textContent = `${data.total_users}`;
+    }
+  } catch (err) {
     // ignore
   }
-  localStorage.removeItem('y_auth_token');
-  state.token = null;
-  state.user = null;
-  updateAuthUI(null);
-  showToast('已安全退出账号', 'info');
 }
 
-// ============================================================================
-// Administrator Member Management (添加/移除/权限/导出)
-// ============================================================================
-async function fetchAdminMembers() {
-  if (!state.token || !state.user || state.user.role !== 'admin') return;
-
+async function fetchSeminars() {
   try {
-    const res = await fetch('/api/admin/members', {
-      headers: { 'Authorization': `Bearer ${state.token}` }
+    const res = await fetch('/api/seminars', {
+      headers: authHeaders(),
+      credentials: 'same-origin'
     });
     if (res.ok) {
       const data = await res.json();
-      state.members = data.members;
-      renderMembersTable(state.members);
+      state.seminars = data.seminars || [];
+      renderSeminars(state.seminars);
     }
   } catch (err) {
-    showToast('获取信息库成员列表失败', 'error');
+    // ignore
+  }
+}
+
+function renderSeminars(seminars) {
+  const container = document.getElementById('seminars-container');
+  if (!container) return;
+
+  if (!seminars.length) {
+    container.innerHTML = '<div class="card" style="text-align:center;color:var(--text-muted);">近期研讨排期整理中...</div>';
+    return;
+  }
+
+  container.innerHTML = seminars.map(s => {
+    const tagsHtml = (s.tags || '')
+      .split(',')
+      .filter(Boolean)
+      .map(t => `<span class="mini-tag">${escapeHtml(t.trim())}</span>`)
+      .join('');
+
+    const booked = Boolean(s.is_rsvped);
+    const btnClass = booked ? 'btn btn-secondary btn-sm' : 'btn btn-primary btn-sm';
+    const btnIcon = booked ? 'fa-check' : 'fa-calendar-plus';
+    const btnText = booked ? `已预约 (${s.rsvp_count || 1})` : `预约席位${s.rsvp_count ? ` (${s.rsvp_count})` : ''}`;
+
+    return `
+      <div class="seminar-item">
+        <div style="max-width:620px;">
+          <div class="seminar-meta">
+            <span class="seminar-time font-mono"><i class="fa-regular fa-clock"></i> ${escapeHtml(s.date)}</span>
+            <span class="seminar-loc"><i class="fa-solid fa-location-dot"></i> ${escapeHtml(s.location)}</span>
+          </div>
+          <h3 class="seminar-title">${escapeHtml(s.title)}</h3>
+          <p class="seminar-desc">${escapeHtml(s.description)}</p>
+          <div class="seminar-footer">
+            <span class="seminar-speaker">主讲领读：${escapeHtml(s.speaker)}</span>
+            ${tagsHtml}
+          </div>
+        </div>
+        <div style="flex-shrink:0;">
+          <button type="button" onclick="toggleSeminarRsvp(${s.id})" class="${btnClass}">
+            <i class="fa-solid ${btnIcon}"></i>
+            <span>${btnText}</span>
+          </button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+async function toggleSeminarRsvp(seminarId) {
+  if (!state.user) {
+    showToast('请先登录或通过邮箱注册账号后再预约研讨席位', 'info');
+    openAuthModal('login');
+    return;
+  }
+
+  try {
+    const res = await fetch('/api/seminars/rsvp', {
+      method: 'POST',
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
+      credentials: 'same-origin',
+      body: JSON.stringify({ seminar_id: seminarId })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      showToast(data.error || '操作失败', 'error');
+      return;
+    }
+    showToast(data.message, data.action === 'booked' ? 'success' : 'info');
+    fetchSeminars();
+  } catch (err) {
+    showToast('网络请求失败，请稍后重试', 'error');
+  }
+}
+
+// ============================================================================
+// Admin Member Management
+// ============================================================================
+async function fetchAdminMembers() {
+  if (!state.user || state.user.role !== 'admin') return;
+
+  try {
+    const res = await fetch('/api/admin/members', {
+      headers: authHeaders(),
+      credentials: 'same-origin'
+    });
+    if (res.ok) {
+      const data = await res.json();
+      state.members = data.members || [];
+      filterMembersTable();
+    }
+  } catch (err) {
+    showToast('读取成员信息库失败', 'error');
   }
 }
 
 function renderMembersTable(members) {
   const tbody = document.getElementById('members-table-body');
-  const countFooter = document.getElementById('members-count-footer');
+  const footer = document.getElementById('members-count-footer');
   if (!tbody) return;
 
-  if (members.length === 0) {
+  if (!members.length) {
     tbody.innerHTML = `
       <tr>
-        <td colspan="7" class="px-6 py-8 text-center text-slate-500">
-          未检索到符合条件的成员记录
-        </td>
+        <td colspan="7" style="text-align:center;padding:32px;color:var(--text-muted);">未检索到匹配的成员记录</td>
       </tr>
     `;
-    countFooter.textContent = '共 0 条成员记录';
+    footer.textContent = '共 0 条匹配记录';
     return;
   }
 
@@ -266,77 +646,60 @@ function renderMembersTable(members) {
     const isActive = m.status === 'active';
 
     return `
-      <tr class="hover:bg-slate-800/40 transition-colors">
-        <td class="px-6 py-4">
-          <div class="flex items-center space-x-3">
-            <div class="w-8 h-8 rounded-lg ${isAdmin ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-slate-800 text-indigo-400'} flex items-center justify-center font-bold text-xs font-mono">
-              ${m.name.charAt(0)}
-            </div>
-            <div>
-              <div class="font-semibold text-slate-200 flex items-center space-x-1.5">
-                <span>${escapeHtml(m.name)}</span>
-                ${isCurrent ? '<span class="text-[10px] bg-indigo-500/20 text-indigo-300 px-1.5 py-0.2 rounded font-mono">您当前</span>' : ''}
-              </div>
-              <div class="text-[11px] text-slate-500">ID: #${m.id} · ${escapeHtml(m.affiliation || '学术成员')}</div>
-            </div>
+      <tr>
+        <td>
+          <div style="font-weight:700;color:#ffffff;">
+            ${escapeHtml(m.name)}
+            ${isCurrent ? '<span class="mini-tag font-mono" style="margin-left:6px;color:var(--accent-cyan-light);">当前账号</span>' : ''}
           </div>
+          <div style="font-size:12px;color:var(--text-muted);">#${m.id} · ${escapeHtml(m.affiliation || '社团成员')}</div>
         </td>
-        <td class="px-6 py-4 font-mono text-xs text-indigo-300">
-          ${escapeHtml(m.email)}
-        </td>
-        <td class="px-6 py-4">
-          <span class="inline-flex items-center text-xs px-2.5 py-1 rounded-full font-medium ${isAdmin ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30' : 'bg-slate-800 text-slate-300'}">
-            <i class="fa-solid ${isAdmin ? 'fa-shield-halved text-amber-400 mr-1.5' : 'fa-user text-slate-400 mr-1.5'} text-[10px]"></i>
-            ${isAdmin ? '信息库主管 (Admin)' : '研讨成员 (Member)'}
+        <td class="font-mono" style="font-size:12.5px;color:#bae6fd;">${escapeHtml(m.email)}</td>
+        <td>
+          <span class="user-role-chip ${isAdmin ? 'admin' : ''}">
+            ${isAdmin ? '管理员' : '研讨成员'}
           </span>
         </td>
-        <td class="px-6 py-4 text-xs text-slate-300 max-w-xs truncate" title="${escapeHtml(m.academic_interest || '')}">
-          ${escapeHtml(m.academic_interest || '常规学术研讨')}
+        <td style="font-size:12.5px;color:var(--text-secondary);max-width:220px;">${escapeHtml(m.academic_interest || '-')}</td>
+        <td style="font-size:12.5px;color:${isActive ? '#34d399' : '#94a3b8'};">
+          ${isActive ? '● 正常' : '○ 已停用'}
         </td>
-        <td class="px-6 py-4">
-          <span class="inline-flex items-center space-x-1.5 text-xs ${isActive ? 'text-emerald-400' : 'text-slate-500'}">
-            <span class="w-1.5 h-1.5 rounded-full ${isActive ? 'bg-emerald-400' : 'bg-slate-500'}"></span>
-            <span>${isActive ? '正常' : '已停用'}</span>
-          </span>
-        </td>
-        <td class="px-6 py-4 font-mono text-xs text-slate-400">
-          ${escapeHtml(m.created_at || '-')}
-        </td>
-        <td class="px-6 py-4 text-right space-x-2 whitespace-nowrap">
+        <td class="font-mono" style="font-size:12px;color:var(--text-muted);white-space:nowrap;">${escapeHtml(m.created_at || '-')}</td>
+        <td style="text-align:right;white-space:nowrap;">
           ${!isCurrent ? `
-            <button onclick="toggleMemberRole(${m.id}, '${isAdmin ? 'member' : 'admin'}')" class="text-xs px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700" title="调整管理员角色">
-              ${isAdmin ? '降为成员' : '设为管理员'}
-            </button>
-            <button onclick="toggleMemberStatus(${m.id}, '${isActive ? 'inactive' : 'active'}')" class="text-xs px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700" title="切换启用/停用">
-              ${isActive ? '停用' : '启用'}
-            </button>
-            <button onclick="removeMember(${m.id}, '${escapeHtml(m.name)}')" class="text-xs px-2.5 py-1 rounded bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30" title="从信息库中移除">
-              <i class="fa-solid fa-trash-can mr-1"></i>移除
-            </button>
-          ` : `
-            <span class="text-xs text-slate-500 italic">当前登录中</span>
-          `}
+            <div class="action-btn-group">
+              <button type="button" class="table-btn" onclick="toggleMemberRole(${m.id}, '${isAdmin ? 'member' : 'admin'}')">
+                ${isAdmin ? '设为成员' : '设为管理员'}
+              </button>
+              <button type="button" class="table-btn" onclick="toggleMemberStatus(${m.id}, '${isActive ? 'inactive' : 'active'}')">
+                ${isActive ? '停用' : '启用'}
+              </button>
+              <button type="button" class="table-btn danger" data-member-name="${escapeHtml(m.name)}" onclick="removeMember(${m.id}, this.dataset.memberName)">
+                移除
+              </button>
+            </div>
+          ` : '<span style="font-size:12px;color:var(--text-muted);">当前登录中</span>'}
         </td>
       </tr>
     `;
   }).join('');
 
-  countFooter.innerHTML = `
-    <span>展示 <strong>${members.length}</strong> / 共 <strong>${state.members.length}</strong> 位成员</span>
-    <span class="font-mono text-slate-500">更新于: ${new Date().toLocaleTimeString()}</span>
+  footer.innerHTML = `
+    <span>当前展示 <strong>${members.length}</strong> / 总计 <strong>${state.members.length}</strong> 位成员</span>
+    <span class="font-mono">同步时间：${new Date().toLocaleTimeString()}</span>
   `;
 }
 
 function filterMembersTable() {
-  const query = (document.getElementById('member-search-input').value || '').toLowerCase().trim();
-  const roleFilter = document.getElementById('member-filter-role').value;
+  const query = (document.getElementById('member-search-input')?.value || '').toLowerCase().trim();
+  const roleFilter = document.getElementById('member-filter-role')?.value || 'all';
 
   const filtered = state.members.filter(m => {
-    const matchQuery = !query || 
-      m.email.toLowerCase().includes(query) || 
-      m.name.toLowerCase().includes(query) || 
+    const matchQuery = !query ||
+      m.email.toLowerCase().includes(query) ||
+      m.name.toLowerCase().includes(query) ||
+      (m.affiliation && m.affiliation.toLowerCase().includes(query)) ||
       (m.academic_interest && m.academic_interest.toLowerCase().includes(query));
-
     const matchRole = roleFilter === 'all' || m.role === roleFilter;
     return matchQuery && matchRole;
   });
@@ -344,7 +707,6 @@ function filterMembersTable() {
   renderMembersTable(filtered);
 }
 
-// Admin Operations
 function openAddMemberModal() {
   document.getElementById('add-member-modal').classList.remove('hidden');
 }
@@ -355,29 +717,31 @@ function closeAddMemberModal() {
 
 async function handleAdminAddMember(e) {
   e.preventDefault();
-  const email = document.getElementById('new-member-email').value.trim();
+  const email = document.getElementById('new-member-email').value.trim().toLowerCase();
   const name = document.getElementById('new-member-name').value.trim();
   const role = document.getElementById('new-member-role').value;
-  const interest = document.getElementById('new-member-interest').value.trim();
+  const affiliation = document.getElementById('new-member-affiliation').value.trim();
+  const academic_interest = document.getElementById('new-member-interest').value.trim();
   const password = document.getElementById('new-member-pwd').value;
 
   try {
     const res = await fetch('/api/admin/members/add', {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${state.token}`
-      },
-      body: JSON.stringify({ email, name, role, academic_interest: interest, password })
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
+      credentials: 'same-origin',
+      body: JSON.stringify({ email, name, role, affiliation, academic_interest, password })
     });
     const data = await res.json();
     if (!res.ok) {
-      showToast(data.error || '添加失败', 'error');
+      showToast(data.error || '录入失败', 'error');
       return;
     }
 
-    showToast(data.message || '成员已录入信息库！', 'success');
+    e.target.reset();
+    document.getElementById('new-member-affiliation').value = '艳系数学类学院';
+    document.getElementById('new-member-pwd').value = 'Member@2026';
     closeAddMemberModal();
+    showToast(data.message || '成员已录入', 'success');
     fetchAdminMembers();
     fetchStats();
   } catch (err) {
@@ -386,17 +750,13 @@ async function handleAdminAddMember(e) {
 }
 
 async function removeMember(id, name) {
-  if (!confirm(`确定要从社团信息库中移除成员「${name}」吗？\n该操作将删除该邮箱账号的所有登录及研讨关联数据。`)) {
-    return;
-  }
+  if (!confirm(`确定要从社团信息库中移除成员「${name}」吗？`)) return;
 
   try {
     const res = await fetch('/api/admin/members/remove', {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${state.token}`
-      },
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
+      credentials: 'same-origin',
       body: JSON.stringify({ id })
     });
     const data = await res.json();
@@ -404,8 +764,7 @@ async function removeMember(id, name) {
       showToast(data.error || '移除失败', 'error');
       return;
     }
-
-    showToast(data.message || '已成功移除成员', 'success');
+    showToast(data.message, 'success');
     fetchAdminMembers();
     fetchStats();
   } catch (err) {
@@ -417,18 +776,15 @@ async function toggleMemberRole(id, newRole) {
   try {
     const res = await fetch('/api/admin/members/toggle-role', {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${state.token}`
-      },
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
+      credentials: 'same-origin',
       body: JSON.stringify({ id, role: newRole })
     });
     const data = await res.json();
     if (!res.ok) {
-      showToast(data.error || '权限更新失败', 'error');
+      showToast(data.error || '权限调整失败', 'error');
       return;
     }
-
     showToast(data.message, 'success');
     fetchAdminMembers();
   } catch (err) {
@@ -440,10 +796,8 @@ async function toggleMemberStatus(id, newStatus) {
   try {
     const res = await fetch('/api/admin/members/toggle-status', {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${state.token}`
-      },
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
+      credentials: 'same-origin',
       body: JSON.stringify({ id, status: newStatus })
     });
     const data = await res.json();
@@ -451,215 +805,41 @@ async function toggleMemberStatus(id, newStatus) {
       showToast(data.error || '状态更新失败', 'error');
       return;
     }
-
     showToast(data.message, 'success');
     fetchAdminMembers();
+    fetchStats();
   } catch (err) {
     showToast('网络错误', 'error');
   }
 }
 
 function exportMembersCSV() {
-  if (!state.members || state.members.length === 0) {
-    showToast('暂无成员数据可导出', 'info');
+  if (!state.members.length) {
+    showToast('暂无可导出的成员数据', 'info');
     return;
   }
 
-  let csv = '\uFEFFID,认证邮箱,成员姓名,身份角色,研讨方向,所属机构,账号状态,录入时间\n';
+  let csv = '\uFEFFID,电子邮箱,成员姓名,角色权限,所属机构,研讨方向,账号状态,加入时间\n';
   state.members.forEach(m => {
-    csv += `"${m.id}","${m.email}","${m.name}","${m.role}","${m.academic_interest || ''}","${m.affiliation || ''}","${m.status}","${m.created_at}"\n`;
+    const esc = (v) => `"${String(v || '').replace(/"/g, '""')}"`;
+    csv += [m.id, m.email, m.name, m.role, m.affiliation, m.academic_interest, m.status, m.created_at].map(esc).join(',') + '\n';
   });
 
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
-  link.setAttribute('href', url);
-  link.setAttribute('download', `Y性代数_社团成员信息库_${new Date().toISOString().slice(0, 10)}.csv`);
+  link.href = url;
+  link.download = `Y性代数_成员信息库_${new Date().toISOString().slice(0, 10)}.csv`;
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
-
-  showToast('已生成并下载社团成员信息库 CSV 文件！', 'success');
+  URL.revokeObjectURL(url);
+  showToast('成员信息库 CSV 导出完成', 'success');
 }
 
 // ============================================================================
-// Seminars & Stats Fetching
+// Interactive 2D Linear Transformation Lab
 // ============================================================================
-async function fetchStats() {
-  try {
-    const res = await fetch('/api/stats');
-    if (res.ok) {
-      const data = await res.json();
-      const elTotal = document.getElementById('stat-total-users');
-      const elSeminars = document.getElementById('stat-seminars');
-      if (elTotal) elTotal.textContent = `${data.total_users}+`;
-      if (elSeminars) elSeminars.textContent = `${data.total_seminars * 14}+`;
-    }
-  } catch (e) {
-    // ignore
-  }
-}
-
-async function fetchSeminars() {
-  try {
-    const res = await fetch('/api/seminars');
-    if (res.ok) {
-      const data = await res.json();
-      state.seminars = data.seminars;
-      renderSeminars(state.seminars);
-    }
-  } catch (e) {
-    // ignore
-  }
-}
-
-function renderSeminars(seminars) {
-  const container = document.getElementById('seminars-container');
-  if (!container) return;
-
-  if (seminars.length === 0) {
-    container.innerHTML = '<div class="text-center py-8 text-slate-500">近期学术日程整理中...</div>';
-    return;
-  }
-
-  container.innerHTML = seminars.map(s => {
-    const tagList = s.tags.split(',').map(t => `<span class="bg-indigo-950/70 border border-indigo-800/40 text-indigo-300 text-[11px] px-2 py-0.5 rounded">${escapeHtml(t.trim())}</span>`).join(' ');
-
-    return `
-      <div class="p-6 rounded-2xl bg-slate-900/70 border border-slate-800 hover:border-slate-700 transition-all flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-        <div class="space-y-2 max-w-3xl">
-          <div class="flex items-center space-x-2">
-            <span class="text-xs font-mono text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
-              <i class="fa-regular fa-clock mr-1"></i>${escapeHtml(s.date)}
-            </span>
-            <span class="text-xs text-slate-400">
-              <i class="fa-solid fa-location-dot mr-1 text-slate-500"></i>${escapeHtml(s.location)}
-            </span>
-          </div>
-
-          <h3 class="text-lg font-bold text-white">${escapeHtml(s.title)}</h3>
-          <p class="text-xs text-slate-300 leading-relaxed">${escapeHtml(s.description)}</p>
-
-          <div class="flex items-center space-x-3 pt-2">
-            <span class="text-xs text-indigo-400 font-semibold">主讲领读: ${escapeHtml(s.speaker)}</span>
-            <div class="flex items-center space-x-1.5">${tagList}</div>
-          </div>
-        </div>
-
-        <div class="flex-shrink-0">
-          <button onclick="rsvpSeminar('${escapeHtml(s.title)}')" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-md transition-all flex items-center space-x-2">
-            <i class="fa-solid fa-calendar-check"></i>
-            <span>预约研讨席位</span>
-          </button>
-        </div>
-      </div>
-    `;
-  }).join('');
-}
-
-function rsvpSeminar(title) {
-  if (!state.user) {
-    showToast('预约研讨席位需先完成社团邮箱登录', 'info');
-    openAuthModal('login');
-    return;
-  }
-  showToast(`已成功为您的邮箱 (${state.user.email}) 预约【${title}】的研讨席位！白皮书将发送至邮箱。`, 'success');
-}
-
-// ============================================================================
-// Interactive Vector & Matrix Canvas
-// ============================================================================
-function initHeroCanvas() {
-  const canvas = document.getElementById('hero-canvas');
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  const slider = document.getElementById('hero-theta-slider');
-  const matDisplay = document.getElementById('hero-matrix-display');
-  const detDisplay = document.getElementById('hero-det-display');
-
-  function render() {
-    const angle = (parseFloat(slider.value) * Math.PI) / 180;
-    const cos = Math.cos(angle);
-    const sin = Math.sin(angle);
-    const a = 1.1 * cos;
-    const b = -0.7 * sin;
-    const c = 0.8 * sin;
-    const d = 1.0 * cos;
-    const det = (a * d - b * c);
-
-    if (matDisplay) matDisplay.textContent = `[[${a.toFixed(2)}, ${b.toFixed(2)}], [${c.toFixed(2)}, ${d.toFixed(2)}]]`;
-    if (detDisplay) detDisplay.textContent = `${det.toFixed(2)} (${det >= 0 ? '保持手征性' : '镜像反转'})`;
-
-    const w = canvas.width;
-    const h = canvas.height;
-    const cx = w / 2;
-    const cy = h / 2;
-    const scale = 55;
-
-    ctx.clearRect(0, 0, w, h);
-
-    // Background Grid
-    ctx.strokeStyle = 'rgba(51, 65, 85, 0.4)';
-    ctx.lineWidth = 1;
-    for (let x = 0; x <= w; x += 30) {
-      ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, h);
-      ctx.stroke();
-    }
-    for (let y = 0; y <= h; y += 30) {
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(w, y);
-      ctx.stroke();
-    }
-
-    // Axes
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.6)';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(0, cy);
-    ctx.lineTo(w, cy);
-    ctx.moveTo(cx, 0);
-    ctx.lineTo(cx, h);
-    ctx.stroke();
-
-    // Original Unit Square / Circle
-    ctx.strokeStyle = 'rgba(99, 102, 241, 0.2)';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.arc(cx, cy, scale, 0, Math.PI * 2);
-    ctx.stroke();
-
-    // Transformed Ellipse
-    ctx.strokeStyle = 'rgba(168, 85, 247, 0.85)';
-    ctx.fillStyle = 'rgba(168, 85, 247, 0.12)';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    for (let t = 0; t <= Math.PI * 2; t += 0.05) {
-      const ux = Math.cos(t);
-      const uy = Math.sin(t);
-      const tx = a * ux + b * uy;
-      const ty = c * ux + d * uy;
-      const px = cx + tx * scale;
-      const py = cy - ty * scale;
-      if (t === 0) ctx.moveTo(px, py);
-      else ctx.lineTo(px, py);
-    }
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    // Basis vector i -> [a, c]
-    drawVector(ctx, cx, cy, cx + a * scale, cy - c * scale, '#f43f5e', 'A·î');
-    // Basis vector j -> [b, d]
-    drawVector(ctx, cx, cy, cx + b * scale, cy - d * scale, '#10b981', 'A·ĵ');
-  }
-
-  slider.addEventListener('input', render);
-  render();
-}
-
 function initLabCanvas() {
   const canvas = document.getElementById('lab-canvas');
   if (!canvas) return;
@@ -683,83 +863,102 @@ function initLabCanvas() {
 
     const det = a * d - b * c;
     const tr = a + d;
-    document.getElementById('lab-det').textContent = det.toFixed(2);
+    document.getElementById('lab-det').textContent = `${det.toFixed(2)} ${Math.abs(det) < 1e-6 ? '(不可逆)' : det > 0 ? '(保向)' : '(反向)'}`;
     document.getElementById('lab-trace').textContent = tr.toFixed(2);
 
-    // Eigenvalues quadratic: λ^2 - tr*λ + det = 0
     const disc = tr * tr - 4 * det;
     if (disc >= 0) {
       const l1 = (tr + Math.sqrt(disc)) / 2;
       const l2 = (tr - Math.sqrt(disc)) / 2;
-      document.getElementById('lab-eigen').textContent = `${l1.toFixed(2)}, ${l2.toFixed(2)} (实特征值)`;
+      document.getElementById('lab-eigen').textContent = `${l1.toFixed(2)}, ${l2.toFixed(2)}`;
     } else {
       const real = (tr / 2).toFixed(2);
       const imag = (Math.sqrt(-disc) / 2).toFixed(2);
-      document.getElementById('lab-eigen').textContent = `${real} ± ${imag}i (复特征值, 伴随旋转)`;
+      document.getElementById('lab-eigen').textContent = `${real} ± ${imag}i`;
     }
 
     const w = canvas.width;
     const h = canvas.height;
     const cx = w / 2;
     const cy = h / 2;
-    const scale = 70;
+    const scale = 68;
 
     ctx.clearRect(0, 0, w, h);
 
-    // Transformed Grid Lines
-    ctx.strokeStyle = 'rgba(51, 65, 85, 0.45)';
+    // Base Cartesian axes
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, cy);
+    ctx.lineTo(w, cy);
+    ctx.moveTo(cx, 0);
+    ctx.lineTo(cx, h);
+    ctx.stroke();
+
+    // Reference unit circle S^1
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+    ctx.beginPath();
+    ctx.arc(cx, cy, scale, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Transformed coordinate grid
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.14)';
     ctx.lineWidth = 1;
     for (let u = -4; u <= 4; u++) {
-      // line where x = u, y goes -4 to 4
-      const x1 = cx + (a * u + b * -4) * scale;
-      const y1 = cy - (c * u + d * -4) * scale;
-      const x2 = cx + (a * u + b * 4) * scale;
-      const y2 = cy - (c * u + d * 4) * scale;
       ctx.beginPath();
-      ctx.moveTo(x1, y1);
-      ctx.lineTo(x2, y2);
+      ctx.moveTo(cx + (a * u + b * -4) * scale, cy - (c * u + d * -4) * scale);
+      ctx.lineTo(cx + (a * u + b * 4) * scale, cy - (c * u + d * 4) * scale);
       ctx.stroke();
 
-      // line where y = u, x goes -4 to 4
-      const x3 = cx + (a * -4 + b * u) * scale;
-      const y3 = cy - (c * -4 + d * u) * scale;
-      const x4 = cx + (a * 4 + b * u) * scale;
-      const y4 = cy - (c * 4 + d * u) * scale;
       ctx.beginPath();
-      ctx.moveTo(x3, y3);
-      ctx.lineTo(x4, y4);
+      ctx.moveTo(cx + (a * -4 + b * u) * scale, cy - (c * -4 + d * u) * scale);
+      ctx.lineTo(cx + (a * 4 + b * u) * scale, cy - (c * 4 + d * u) * scale);
       ctx.stroke();
     }
 
-    // Origin
-    ctx.fillStyle = '#64748b';
+    // Transformed unit circle -> Ellipse phi(S^1)
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.9)';
+    ctx.fillStyle = 'rgba(6, 182, 212, 0.12)';
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.arc(cx, cy, 3, 0, Math.PI * 2);
+    for (let t = 0; t <= Math.PI * 2 + 0.05; t += 0.05) {
+      const ux = Math.cos(t);
+      const uy = Math.sin(t);
+      const px = cx + (a * ux + b * uy) * scale;
+      const py = cy - (c * ux + d * uy) * scale;
+      if (t === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
     ctx.fill();
+    ctx.stroke();
 
-    // Basis vectors
+    // Transformed basis vectors
     drawVector(ctx, cx, cy, cx + a * scale, cy - c * scale, '#f43f5e', `A·î (${a.toFixed(1)}, ${c.toFixed(1)})`);
     drawVector(ctx, cx, cy, cx + b * scale, cy - d * scale, '#10b981', `A·ĵ (${b.toFixed(1)}, ${d.toFixed(1)})`);
   }
 
-  [pA, pB, pC, pD].forEach(input => input.addEventListener('input', renderLab));
+  [pA, pB, pC, pD].forEach(el => el.addEventListener('input', renderLab));
   renderLab();
 }
 
-function resetLabMatrix() {
-  document.getElementById('param-a').value = 1.0;
-  document.getElementById('param-b').value = 0.0;
-  document.getElementById('param-c').value = 0.0;
-  document.getElementById('param-d').value = 1.0;
-  const event = new Event('input');
-  document.getElementById('param-a').dispatchEvent(event);
-  showToast('实验台矩阵已重置为标准单位阵 I', 'info');
+function setLabPreset(a, b, c, d) {
+  document.getElementById('param-a').value = a;
+  document.getElementById('param-b').value = b;
+  document.getElementById('param-c').value = c;
+  document.getElementById('param-d').value = d;
+  document.getElementById('param-a').dispatchEvent(new Event('input'));
 }
 
 function drawVector(ctx, fromX, fromY, toX, toY, color, label) {
-  const headlen = 10;
   const dx = toX - fromX;
   const dy = toY - fromY;
+  const len = Math.hypot(dx, dy);
+  if (len < 2) return;
+
+  const headlen = 10;
   const angle = Math.atan2(dy, dx);
 
   ctx.strokeStyle = color;
@@ -779,35 +978,15 @@ function drawVector(ctx, fromX, fromY, toX, toY, color, label) {
   ctx.fill();
 
   if (label) {
-    ctx.font = '11px "Fira Code", monospace';
+    ctx.font = '12px "Fira Code", monospace';
     ctx.fillStyle = color;
-    ctx.fillText(label, toX + 8, toY - 4);
+    ctx.fillText(label, toX + 8, toY - 6);
   }
-}
-
-// Canva Templates Preview Modal
-function openCanvaModal(type) {
-  let title = 'Canva 学术海报排版';
-  let desc = '支持快速导入至 Canva 官方网页端编辑：社团已配置深色学术风 (Dark Academic Slate) 配色板与 LaTeX 矢量公式插槽。';
-  if (type === 'cert') {
-    title = 'Canva 特征学术铭牌与研讨荣誉证书';
-    desc = '社团通过 Canva 模板为参与论文报告的社员颁发数字学术铭牌，内嵌哈希学术编号与防伪矩阵印记。';
-  } else if (type === 'slides') {
-    title = 'Canva 16:9 黑曜石学术演讲幻灯片母版';
-    desc = '内置论文速览结构（Motivation, Theoretical Model, Empirical Analysis, Conclusion），支持一键协同演讲。';
-  }
-
-  alert(`【${title}】\n\n${desc}\n\n建议使用 Antigravity 中的 Canva 官方插件直接在 IDE 内进行设计调整与同步！`);
-}
-
-function toggleMobileMenu() {
-  const nav = document.getElementById('mobile-nav');
-  nav.classList.toggle('hidden');
 }
 
 function escapeHtml(str) {
-  if (!str) return '';
-  return str.toString()
+  if (str === null || str === undefined) return '';
+  return String(str)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
