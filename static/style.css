@@ -651,7 +651,33 @@ main {
   font-size: 1.02rem;
   color: var(--text-muted);
   max-width: 600px;
-  margin-bottom: 30px;
+  margin-bottom: 18px;
+}
+
+.pioneer-thanks {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 15px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.5;
+  margin-bottom: 26px;
+  max-width: 620px;
+}
+
+.pioneer-icon {
+  color: var(--accent-cyan-light);
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.pioneer-names {
+  color: #ffffff;
+  font-weight: 700;
 }
 
 .hero-cta-row {
