@@ -90,8 +90,8 @@ REVOKE ALL ON FUNCTION private.is_active_user() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION private.is_admin() TO authenticated;
 GRANT EXECUTE ON FUNCTION private.is_active_user() TO authenticated;
 
--- 6. 新用户注册时自动创建 profiles 记录（角色强制固定为 member，防止客户端伪造提权）
-CREATE OR REPLACE FUNCTION public.handle_new_user()
+-- 6. 新用户注册时自动创建 profiles 记录（置于 private schema，角色强制固定为 member，防止客户端伪造提权）
+CREATE OR REPLACE FUNCTION private.handle_new_user()
 RETURNS trigger
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -137,14 +137,16 @@ BEGIN
 END;
 $$;
 
+REVOKE ALL ON FUNCTION private.handle_new_user() FROM PUBLIC;
+
 DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
 CREATE TRIGGER on_auth_user_created
   AFTER INSERT ON auth.users
   FOR EACH ROW
-  EXECUTE FUNCTION public.handle_new_user();
+  EXECUTE FUNCTION private.handle_new_user();
 
 -- 7. 防止普通用户越权修改 role/status/email，以及防止管理员误停用/降级/删除自己
-CREATE OR REPLACE FUNCTION public.protect_profile_changes()
+CREATE OR REPLACE FUNCTION private.protect_profile_changes()
 RETURNS trigger
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -198,14 +200,16 @@ BEGIN
 END;
 $$;
 
+REVOKE ALL ON FUNCTION private.protect_profile_changes() FROM PUBLIC;
+
 DROP TRIGGER IF EXISTS trg_protect_profile_changes ON public.profiles;
 CREATE TRIGGER trg_protect_profile_changes
   BEFORE UPDATE OR DELETE ON public.profiles
   FOR EACH ROW
-  EXECUTE FUNCTION public.protect_profile_changes();
+  EXECUTE FUNCTION private.protect_profile_changes();
 
 -- 8. 研讨预约人数自动同步触发器（更新 seminars.rsvp_count 并驱动全端实时推送）
-CREATE OR REPLACE FUNCTION public.sync_seminar_rsvp_count()
+CREATE OR REPLACE FUNCTION private.sync_seminar_rsvp_count()
 RETURNS trigger
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -227,11 +231,13 @@ BEGIN
 END;
 $$;
 
+REVOKE ALL ON FUNCTION private.sync_seminar_rsvp_count() FROM PUBLIC;
+
 DROP TRIGGER IF EXISTS trg_sync_seminar_rsvp_count ON public.seminar_rsvps;
 CREATE TRIGGER trg_sync_seminar_rsvp_count
   AFTER INSERT OR DELETE ON public.seminar_rsvps
   FOR EACH ROW
-  EXECUTE FUNCTION public.sync_seminar_rsvp_count();
+  EXECUTE FUNCTION private.sync_seminar_rsvp_count();
 
 -- 9. 公开统计汇总 RPC（仅返回聚合人数，不泄露成员邮箱等隐私字段）
 CREATE OR REPLACE FUNCTION public.get_club_stats()
@@ -273,20 +279,14 @@ CREATE POLICY "profiles_select_own_or_admin"
   USING ((SELECT auth.uid()) = id OR (SELECT private.is_admin()));
 
 DROP POLICY IF EXISTS "profiles_update_own" ON public.profiles;
-CREATE POLICY "profiles_update_own"
-  ON public.profiles
-  FOR UPDATE
-  TO authenticated
-  USING ((SELECT auth.uid()) = id AND status = 'active')
-  WITH CHECK ((SELECT auth.uid()) = id AND status = 'active');
-
 DROP POLICY IF EXISTS "profiles_update_admin" ON public.profiles;
-CREATE POLICY "profiles_update_admin"
+DROP POLICY IF EXISTS "profiles_update_own_or_admin" ON public.profiles;
+CREATE POLICY "profiles_update_own_or_admin"
   ON public.profiles
   FOR UPDATE
   TO authenticated
-  USING ((SELECT private.is_admin()))
-  WITH CHECK ((SELECT private.is_admin()));
+  USING (((SELECT auth.uid()) = id AND status = 'active') OR (SELECT private.is_admin()))
+  WITH CHECK (((SELECT auth.uid()) = id AND status = 'active') OR (SELECT private.is_admin()));
 
 DROP POLICY IF EXISTS "profiles_delete_admin" ON public.profiles;
 CREATE POLICY "profiles_delete_admin"

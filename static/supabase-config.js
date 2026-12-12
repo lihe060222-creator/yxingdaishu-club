@@ -10,8 +10,8 @@
  *    SUPABASE_URL 与 SUPABASE_ANON_KEY，GitHub Actions 部署时会自动注入覆盖此处占位符。
  */
 export const SUPABASE_CONFIG = {
-  url: 'YOUR_SUPABASE_URL',
-  anonKey: 'YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY',
+  url: 'https://enduqpghrdmjwzivdkhc.supabase.co',
+  anonKey: 'sb_publishable_3osG3LKHgb0zsUvrS5EWRQ__P2eIZy9',
   redirectUrl: 'https://lihe060222-creator.github.io/yxingdaishu-club/'
 };
 
