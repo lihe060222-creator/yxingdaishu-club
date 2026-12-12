@@ -1,5 +1,2 @@
-__pycache__/
-*.py[cod]
-data.db
-data.db-journal
 .DS_Store
+*.log

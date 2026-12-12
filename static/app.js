@@ -1,319 +1,75 @@
 /**
- * Y性代数·不止Y数 — Official Portal Client Application
- * Features: Email Registration, Persistent Auth & Reliable Logout,
- * Profile Management, Seminar RSVP, Admin Member Console, Matrix Lab
+ * Y性代数·不止Y数 — Official Portal Client Application (GitHub Pages + Supabase)
+ * Features:
+ * - Supabase Auth (persistSession, autoRefreshToken, PKCE, onAuthStateChange)
+ * - Cloud Profiles (nickname, avatar, role, affiliation, interest, bio, preferences)
+ * - Cloud Seminars & RSVPs with Supabase Realtime multi-device sync
+ * - Deduplicated Map/Set state, visibilitychange/online resync, clean channel teardown
+ * - Admin Member Console (RLS-protected) & Interactive 2D Linear Transformation Lab
  */
 
-const TOKEN_STORAGE_KEY = 'y_auth_token';
-const USERS_STORAGE_KEY = 'y_static_users_v1';
-const SEMINARS_STORAGE_KEY = 'y_static_seminars_v1';
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm';
+import { SUPABASE_CONFIG, isSupabaseConfigured } from './supabase-config.js';
 
-const ADMIN_SEED_HASH = 'd1175712c71490c62d09dda9e35f1072bd304e9c0d01995518d145f974a4ee74';
-const MEMBER_SEED_HASH = '185217c2630c41abcbd7cec477642a06422d9ea60a97bf10029225ae24c79de3';
+const APP_CONFIGURED = isSupabaseConfigured();
 
-const DEFAULT_SEMINARS = [
-  {
-    id: 1,
-    title: '【核心论题研读】“不止Y数”研讨实践：把证明写在同一张纸上',
-    speaker: '王教授 & 李教授',
-    date: '每周四 19:00',
-    location: '呼和浩特 · 月月办公室',
-    description: '带来一个真实的问题，离开时留下可以复查的步骤。允许打断，也要求把话说完；理解要能被下一个人接住，才算研讨完成。',
-    tags: '艳数理论,逻辑证明,集体共进',
-    rsvp_user_ids: []
-  },
-  {
-    id: 2,
-    title: '【跨学科专题】数理经济矩阵博弈与化学生物分子方程研讨',
-    speaker: '劳力士教授 & 氨基酸教授',
-    date: '双周六 14:30',
-    location: '艳系数学类学院第一研讨室',
-    description: '结合线性映射 φ: V → W 与可逆方阵 det(A) ≠ 0 的结构性质，探讨经济学均衡模型及化学反应计量空间的代数不变量。',
-    tags: '矩阵博弈,分子代数,跨院系交流',
-    rsvp_user_ids: []
-  },
-  {
-    id: 3,
-    title: '【贯通实验班沙龙】生理连续动力学、“J论”与“J化论”前沿交流',
-    speaker: '孙教授 & rqnj (球球)',
-    date: '每月首个周五 16:00',
-    location: '艳数3+2贯通实验班研习室',
-    description: '面向三大学校、四大学院成员与特招新生开放，围绕高维空间直觉、动力学建模与社团最新学说展开专题推演。',
-    tags: '连续动力学,J化论,实验班共学',
-    rsvp_user_ids: []
+const supabase = APP_CONFIGURED
+  ? createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.anonKey, {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true,
+        flowType: 'pkce',
+        storageKey: 'yxingdaishu_club_auth_v1'
+      }
+    })
+  : null;
+
+function createEphemeralClient() {
+  if (!APP_CONFIGURED) return null;
+  return createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.anonKey, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
+      storageKey: 'yxingdaishu_ephemeral_auth_v1'
+    }
+  });
+}
+
+function getAuthRedirectUrl() {
+  if (
+    window.location.hostname === 'lihe060222-creator.github.io' &&
+    SUPABASE_CONFIG.redirectUrl
+  ) {
+    return SUPABASE_CONFIG.redirectUrl;
   }
-];
-
-const DEFAULT_USERS = [
-  {
-    id: 1,
-    email: 'admin@yxingdaishu.org',
-    password_hash: ADMIN_SEED_HASH,
-    name: '社团信息库主管',
-    role: 'admin',
-    academic_interest: '代数几何与群体协同研讨',
-    affiliation: '月月办公室 · 社团管理处',
-    bio: '负责社团学术资源统筹与成员信息库管理，推动集体学术共进。',
-    status: 'active',
-    created_at: '2026-09-01 09:00:00'
-  },
-  {
-    id: 2,
-    email: 'wang.prof@yanshu.edu',
-    password_hash: MEMBER_SEED_HASH,
-    name: '王教授 (兵王)',
-    role: 'admin',
-    academic_interest: '艳数理论与哲学代数',
-    affiliation: '艳数师范大学哲学系 / 艳系数学类学院',
-    bio: '2023年毕业于艳数师范大学哲学系，2024-2025海外深造，2026年首次提出“艳数”概念并与李教授共同创立“Y性代数”。',
-    status: 'active',
-    created_at: '2026-09-01 09:10:00'
-  },
-  {
-    id: 3,
-    email: 'li.prof@yanshu.edu',
-    password_hash: MEMBER_SEED_HASH,
-    name: '李教授',
-    role: 'admin',
-    academic_interest: '高阶线性代数与证明体系',
-    affiliation: '月系数学类学院',
-    bio: '月系数学类学院杰出毕业生，Y性代数联合创始人，历届优秀主指导讲师。',
-    status: 'active',
-    created_at: '2026-09-01 09:15:00'
-  },
-  {
-    id: 4,
-    email: 'qiuqiu@yanshu.edu',
-    password_hash: MEMBER_SEED_HASH,
-    name: 'rqnj (球球)',
-    role: 'admin',
-    academic_interest: '矩阵分析与学术统筹',
-    affiliation: '艳系数学类学院',
-    bio: '2026年作为首批核心成员加入Y数，社团重要负责人，积极推动Y数事业蓬勃发展。',
-    status: 'active',
-    created_at: '2026-09-01 09:20:00'
-  },
-  {
-    id: 5,
-    email: 'rolex.prof@yanshu.edu',
-    password_hash: MEMBER_SEED_HASH,
-    name: '劳力士教授 (Dc. Rolex)',
-    role: 'member',
-    academic_interest: '数理经济与矩阵博弈',
-    affiliation: '艳数师范大学经济系',
-    bio: '2026年毕业于艳数师范大学经济系，现任主讲教授，曾荣获最受学生爱戴奖。',
-    status: 'active',
-    created_at: '2026-09-02 10:00:00'
-  },
-  {
-    id: 6,
-    email: 'aminoacid.prof@yanshu.edu',
-    password_hash: MEMBER_SEED_HASH,
-    name: '氨基酸教授 (Dc. AminoAcid)',
-    role: 'member',
-    academic_interest: '分子代数与化学生物建模',
-    affiliation: '艳数大学化学系 / 艳数师范大学生物系',
-    bio: '2025年毕业于艳数大学化学系，2026年研究生毕业于艳数师范大学生物系，现任主讲教授。',
-    status: 'active',
-    created_at: '2026-09-02 10:05:00'
-  },
-  {
-    id: 7,
-    email: 'sun.prof@yanshu.edu',
-    password_hash: MEMBER_SEED_HASH,
-    name: '孙教授 (Dc. Zhehan Sun)',
-    role: 'member',
-    academic_interest: '人体生理建模与连续动力学',
-    affiliation: '艳数师范大学人体生理学系 / 艳数集团讲师团',
-    bio: '2026年毕业于艳数师范大学人体生理学系，获誉“Air Cup”，以特招身份加入艳数集团讲师团，现任主讲教授。',
-    status: 'active',
-    created_at: '2026-09-02 10:10:00'
-  },
-  {
-    id: 8,
-    email: 'jia.xiang@yanshu.edu',
-    password_hash: MEMBER_SEED_HASH,
-    name: '贾响同学 (Stu. Xiang Jia)',
-    role: 'member',
-    academic_interest: '贯通数学与算法推演',
-    affiliation: '艳数3+2贯通实验班',
-    bio: '学习态度端正，勤奋认真，2026年考入“艳数3+2贯通实验班”，获誉“二号同学”。',
-    status: 'active',
-    created_at: '2026-09-03 14:00:00'
-  },
-  {
-    id: 9,
-    email: 'norman@yanshu.edu',
-    password_hash: MEMBER_SEED_HASH,
-    name: '诺尔曼同学 (Stu. Norman)',
-    role: 'member',
-    academic_interest: '线性空间与严谨证明',
-    affiliation: '艳数3+2贯通实验班',
-    bio: '求知欲旺盛，严谨求实，2026年考入“艳数3+2贯通实验班”，优秀学生代表。',
-    status: 'active',
-    created_at: '2026-09-03 14:05:00'
-  },
-  {
-    id: 10,
-    email: 'liuruyan@yanshu.edu',
-    password_hash: MEMBER_SEED_HASH,
-    name: '柳如烟同学 (NEW.LRY)',
-    role: 'member',
-    academic_interest: '跨界研讨与文学创作',
-    affiliation: '2026特招新生后备军',
-    bio: '2026年经特招选拔加入Y性代数，勤奋刻苦，严谨求实，社团新生力量与后备军。',
-    status: 'active',
-    created_at: '2026-09-05 16:00:00'
-  },
-  {
-    id: 11,
-    email: 'hejingwen@yanshu.edu',
-    password_hash: MEMBER_SEED_HASH,
-    name: '贺靖雯同学 (NEW.HJW)',
-    role: 'member',
-    academic_interest: '社史文献与文学编纂',
-    affiliation: '2026特招新生后备军',
-    bio: '2026年经特招选拔加入Y性代数，整理编纂社团文学作品《艳月后宫传》。',
-    status: 'active',
-    created_at: '2026-09-05 16:05:00'
-  }
-];
+  return new URL('./', window.location.href).href;
+}
 
 const state = {
-  token: localStorage.getItem(TOKEN_STORAGE_KEY) || null,
+  session: null,
   user: null,
+  seminarsMap: new Map(),
+  rsvpSeminarIds: new Set(),
+  membersMap: new Map(),
   members: [],
-  seminars: [],
-  authMode: 'login'
+  pendingRsvpIds: new Set(),
+  authMode: 'login',
+  realtimeChannel: null,
+  realtimeSubscribed: false,
+  reconnectTimer: null,
+  reconnectAttempt: 0,
+  statsRefreshTimer: null,
+  lastResumeSyncAt: 0,
+  appliedUserPrefForId: null
 };
 
 // ============================================================================
-// Pure-Static LocalStorage Persistence & Crypto Helpers (No Backend Required)
-// ============================================================================
-function sha256Hex(ascii) {
-  const rightRotate = (value, amount) => (value >>> amount) | (value << (32 - amount));
-  const bytes = new TextEncoder().encode(ascii);
-  const bitLen = bytes.length * 8;
-  const paddedLen = Math.ceil((bytes.length + 9) / 64) * 64;
-  const padded = new Uint8Array(paddedLen);
-  padded.set(bytes);
-  padded[bytes.length] = 0x80;
-  const view = new DataView(padded.buffer);
-  view.setUint32(paddedLen - 8, Math.floor(bitLen / 0x100000000), false);
-  view.setUint32(paddedLen - 4, bitLen >>> 0, false);
-
-  const hash = [
-    0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
-    0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19
-  ];
-  const k = [
-    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
-    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
-    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
-    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
-    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
-    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
-    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
-    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
-  ];
-
-  const w = new Uint32Array(64);
-  for (let offset = 0; offset < paddedLen; offset += 64) {
-    for (let i = 0; i < 16; i++) {
-      w[i] = view.getUint32(offset + i * 4, false);
-    }
-    for (let i = 16; i < 64; i++) {
-      const s0 = rightRotate(w[i - 15], 7) ^ rightRotate(w[i - 15], 18) ^ (w[i - 15] >>> 3);
-      const s1 = rightRotate(w[i - 2], 17) ^ rightRotate(w[i - 2], 19) ^ (w[i - 2] >>> 10);
-      w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
-    }
-    let [a, b, c, d, e, f, g, h] = hash;
-    for (let i = 0; i < 64; i++) {
-      const S1 = rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25);
-      const ch = (e & f) ^ (~e & g);
-      const temp1 = (h + S1 + ch + k[i] + w[i]) >>> 0;
-      const S0 = rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22);
-      const maj = (a & b) ^ (a & c) ^ (b & c);
-      const temp2 = (S0 + maj) >>> 0;
-      h = g;
-      g = f;
-      f = e;
-      e = (d + temp1) >>> 0;
-      d = c;
-      c = b;
-      b = a;
-      a = (temp1 + temp2) >>> 0;
-    }
-    hash[0] = (hash[0] + a) >>> 0;
-    hash[1] = (hash[1] + b) >>> 0;
-    hash[2] = (hash[2] + c) >>> 0;
-    hash[3] = (hash[3] + d) >>> 0;
-    hash[4] = (hash[4] + e) >>> 0;
-    hash[5] = (hash[5] + f) >>> 0;
-    hash[6] = (hash[6] + g) >>> 0;
-    hash[7] = (hash[7] + h) >>> 0;
-  }
-
-  return hash.map(n => n.toString(16).padStart(8, '0')).join('');
-}
-
-function formatNowStr() {
-  const d = new Date();
-  const pad = (n) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
-}
-
-function loadUsersStore() {
-  try {
-    const raw = localStorage.getItem(USERS_STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed) && parsed.length) return parsed;
-    }
-  } catch (err) {
-    // fallback to seed
-  }
-  const seeded = DEFAULT_USERS.map(u => ({ ...u }));
-  localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(seeded));
-  return seeded;
-}
-
-function saveUsersStore(users) {
-  localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users));
-}
-
-function loadSeminarsStore() {
-  try {
-    const raw = localStorage.getItem(SEMINARS_STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed) && parsed.length) return parsed;
-    }
-  } catch (err) {
-    // fallback to seed
-  }
-  const seeded = DEFAULT_SEMINARS.map(s => ({ ...s, rsvp_user_ids: [...s.rsvp_user_ids] }));
-  localStorage.setItem(SEMINARS_STORAGE_KEY, JSON.stringify(seeded));
-  return seeded;
-}
-
-function saveSeminarsStore(seminars) {
-  localStorage.setItem(SEMINARS_STORAGE_KEY, JSON.stringify(seminars));
-}
-
-function sanitizeUser(u) {
-  if (!u) return null;
-  const { password_hash, ...safe } = u;
-  return safe;
-}
-
-// ============================================================================
-// Initialization & Global Shortcuts
+// Initialization, Lifecycle Hooks & Global Shortcuts
 // ============================================================================
 document.addEventListener('DOMContentLoaded', () => {
   initLabCanvas();
-  fetchStats();
-  checkAuth();
 
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
@@ -323,8 +79,341 @@ document.addEventListener('DOMContentLoaded', () => {
       closePosterModal();
     }
   });
+
+  if (!APP_CONFIGURED) {
+    showUnconfiguredState();
+    return;
+  }
+
+  initSupabaseApp();
 });
 
+function showUnconfiguredState() {
+  const banner = document.getElementById('supabase-config-banner');
+  if (banner) banner.classList.remove('hidden');
+
+  const seminarsEl = document.getElementById('seminars-container');
+  if (seminarsEl) {
+    seminarsEl.innerHTML = `
+      <div class="card" style="text-align:center;color:var(--text-secondary);">
+        <div style="font-weight:700;color:#fde68a;margin-bottom:6px;">
+          <i class="fa-solid fa-database"></i> 尚未连接 Supabase 云端数据库
+        </div>
+        <div style="font-size:13px;color:var(--text-muted);">
+          请在 <code>static/supabase-config.js</code> 或 GitHub Secrets 中填入公开的
+          <code>SUPABASE_URL</code> 与 <code>SUPABASE_ANON_KEY</code>，并运行 <code>supabase_setup.sql</code>。
+        </div>
+      </div>
+    `;
+  }
+  updateAuthUI(null);
+}
+
+async function initSupabaseApp() {
+  // 1. Register auth listener BEFORE reading session so all events are captured
+  supabase.auth.onAuthStateChange((event, session) => {
+    // Defer async Supabase queries outside the auth callback to avoid lock deadlocks
+    queueMicrotask(() => {
+      handleAuthStateTransition(event, session);
+    });
+  });
+
+  // 2. Lifecycle cleanup & resume resync hooks
+  window.addEventListener('beforeunload', teardownRealtimeSubscriptions);
+  window.addEventListener('pagehide', teardownRealtimeSubscriptions);
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      handleAppResume(false);
+    }
+  });
+
+  window.addEventListener('online', () => {
+    handleAppResume(true);
+  });
+
+  // 3. Initial public data load + realtime bootstrap
+  await Promise.all([fetchStats(), fetchSeminars()]);
+  setupRealtimeSubscriptions();
+
+  // 4. Hydrate existing persisted session (covers reload / PKCE redirect return)
+  try {
+    const { data, error } = await supabase.auth.getSession();
+    if (!error) {
+      await handleAuthStateTransition('INITIAL_SESSION', data.session);
+    }
+  } catch (err) {
+    updateAuthUI(null);
+  }
+}
+
+async function handleAuthStateTransition(event, session) {
+  state.session = session || null;
+
+  if (!session || !session.user) {
+    const wasAdmin = state.user?.role === 'admin';
+    state.user = null;
+    state.rsvpSeminarIds.clear();
+    state.membersMap.clear();
+    state.members = [];
+    state.appliedUserPrefForId = null;
+    updateAuthUI(null);
+    await fetchSeminars();
+    if (wasAdmin || !state.realtimeSubscribed) {
+      setupRealtimeSubscriptions();
+    }
+    return;
+  }
+
+  const profile = await fetchUserProfileWithRetry(session.user.id);
+  if (!profile || profile.status !== 'active') {
+    await supabase.auth.signOut();
+    state.session = null;
+    state.user = null;
+    state.rsvpSeminarIds.clear();
+    state.membersMap.clear();
+    state.members = [];
+    updateAuthUI(null);
+    showToast('该账号已被停用或移除，请联系社团管理员', 'error');
+    return;
+  }
+
+  const prevRole = state.user?.role;
+  const prevId = state.user?.id;
+  state.user = profile;
+  updateAuthUI(profile);
+  applyUserPreferences(profile);
+
+  await Promise.all([
+    fetchStats(),
+    fetchSeminars(),
+    profile.role === 'admin' ? fetchAdminMembers() : Promise.resolve()
+  ]);
+
+  if (prevId !== profile.id || prevRole !== profile.role || !state.realtimeSubscribed) {
+    setupRealtimeSubscriptions();
+  }
+
+  // Clean OAuth/PKCE code query params from URL after successful sign-in
+  if (event === 'SIGNED_IN' && window.location.search.includes('code=')) {
+    const cleanUrl = `${window.location.pathname}${window.location.hash || ''}`;
+    history.replaceState(null, '', cleanUrl);
+  }
+}
+
+async function fetchUserProfileWithRetry(userId) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('*')
+      .eq('id', userId)
+      .maybeSingle();
+
+    if (!error && data) return data;
+    if (attempt === 0) {
+      await new Promise((r) => setTimeout(r, 350));
+    }
+  }
+  return null;
+}
+
+async function handleAppResume(fromOnlineEvent = false) {
+  if (!supabase) return;
+  const now = Date.now();
+  if (!fromOnlineEvent && now - state.lastResumeSyncAt < 2000) return;
+  state.lastResumeSyncAt = now;
+
+  try {
+    const { data } = await supabase.auth.getSession();
+    state.session = data?.session || null;
+
+    if (state.session?.user) {
+      const profile = await fetchUserProfileWithRetry(state.session.user.id);
+      if (profile && profile.status === 'active') {
+        state.user = profile;
+        updateAuthUI(profile);
+      } else if (state.user) {
+        await supabase.auth.signOut();
+      }
+    }
+
+    await Promise.all([
+      fetchStats(),
+      fetchSeminars(),
+      state.user?.role === 'admin' ? fetchAdminMembers() : Promise.resolve()
+    ]);
+
+    if (!state.realtimeSubscribed || fromOnlineEvent) {
+      setupRealtimeSubscriptions();
+    }
+
+    if (fromOnlineEvent) {
+      showToast('网络已恢复，已自动同步云端最新数据', 'info');
+    }
+  } catch (err) {
+    // Silent recovery; next visibility/online event will retry
+  }
+}
+
+// ============================================================================
+// Supabase Realtime Multi-Device Sync (Deduplicated + Auto-Reconnect)
+// ============================================================================
+function teardownRealtimeSubscriptions() {
+  if (state.reconnectTimer) {
+    clearTimeout(state.reconnectTimer);
+    state.reconnectTimer = null;
+  }
+  if (state.realtimeChannel && supabase) {
+    try {
+      supabase.removeChannel(state.realtimeChannel);
+    } catch (err) {
+      // ignore teardown errors during page unload
+    }
+  }
+  state.realtimeChannel = null;
+  state.realtimeSubscribed = false;
+}
+
+function setupRealtimeSubscriptions() {
+  if (!supabase) return;
+  teardownRealtimeSubscriptions();
+
+  const channel = supabase
+    .channel('yxingdaishu-realtime-sync')
+    .on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: 'seminars' },
+      handleSeminarRealtimeEvent
+    )
+    .on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: 'seminar_rsvps' },
+      handleRsvpRealtimeEvent
+    )
+    .on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: 'profiles' },
+      handleProfileRealtimeEvent
+    )
+    .subscribe((status) => {
+      if (status === 'SUBSCRIBED') {
+        state.realtimeSubscribed = true;
+        state.reconnectAttempt = 0;
+      } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+        state.realtimeSubscribed = false;
+        scheduleRealtimeReconnect();
+      }
+    });
+
+  state.realtimeChannel = channel;
+}
+
+function scheduleRealtimeReconnect() {
+  if (!supabase || !navigator.onLine || document.visibilityState === 'hidden') return;
+  if (state.reconnectTimer) return;
+
+  const delayMs = Math.min(30000, 1500 * Math.pow(2, state.reconnectAttempt));
+  state.reconnectAttempt += 1;
+  state.reconnectTimer = setTimeout(() => {
+    state.reconnectTimer = null;
+    if (navigator.onLine) {
+      setupRealtimeSubscriptions();
+    }
+  }, delayMs);
+}
+
+function scheduleStatsRefresh() {
+  if (state.statsRefreshTimer) clearTimeout(state.statsRefreshTimer);
+  state.statsRefreshTimer = setTimeout(() => {
+    state.statsRefreshTimer = null;
+    fetchStats();
+  }, 300);
+}
+
+function handleSeminarRealtimeEvent(payload) {
+  const { eventType, new: nextRow, old: prevRow } = payload;
+  if (eventType === 'INSERT' && nextRow?.id != null) {
+    const id = Number(nextRow.id);
+    const existed = state.seminarsMap.has(id);
+    state.seminarsMap.set(id, nextRow);
+    renderSeminarsFromMap();
+    scheduleStatsRefresh();
+    const remindEnabled = state.user?.preferences?.seminarReminder !== false;
+    if (!existed && remindEnabled) {
+      showToast(`新研讨排期已同步：${nextRow.title}`, 'info');
+    }
+  } else if (eventType === 'UPDATE' && nextRow?.id != null) {
+    state.seminarsMap.set(Number(nextRow.id), nextRow);
+    renderSeminarsFromMap();
+  } else if (eventType === 'DELETE' && prevRow?.id != null) {
+    const id = Number(prevRow.id);
+    state.seminarsMap.delete(id);
+    state.rsvpSeminarIds.delete(id);
+    renderSeminarsFromMap();
+    scheduleStatsRefresh();
+  }
+}
+
+function handleRsvpRealtimeEvent(payload) {
+  if (!state.user) return;
+  const { eventType, new: nextRow, old: prevRow } = payload;
+  const currentUserId = state.user.id;
+
+  if (eventType === 'INSERT' && nextRow?.user_id === currentUserId) {
+    state.rsvpSeminarIds.add(Number(nextRow.seminar_id));
+    renderSeminarsFromMap();
+  } else if (eventType === 'DELETE' && prevRow?.user_id === currentUserId) {
+    state.rsvpSeminarIds.delete(Number(prevRow.seminar_id));
+    renderSeminarsFromMap();
+  }
+}
+
+async function handleProfileRealtimeEvent(payload) {
+  const { eventType, new: nextRow, old: prevRow } = payload;
+  scheduleStatsRefresh();
+
+  if (state.user) {
+    if (eventType === 'DELETE' && prevRow?.id === state.user.id) {
+      await supabase.auth.signOut();
+      showToast('您的账号已被管理员移除', 'error');
+      return;
+    }
+
+    if ((eventType === 'UPDATE' || eventType === 'INSERT') && nextRow?.id === state.user.id) {
+      if (nextRow.status !== 'active') {
+        await supabase.auth.signOut();
+        showToast('您的账号已被管理员停用', 'error');
+        return;
+      }
+      const becameAdmin = state.user.role !== 'admin' && nextRow.role === 'admin';
+      const lostAdmin = state.user.role === 'admin' && nextRow.role !== 'admin';
+      state.user = nextRow;
+      updateAuthUI(nextRow);
+      if (becameAdmin) {
+        await fetchAdminMembers();
+        showToast('您的账号权限已实时升级为管理员', 'success');
+      } else if (lostAdmin) {
+        state.membersMap.clear();
+        state.members = [];
+        showToast('您的管理员权限已被调整', 'info');
+      }
+    }
+  }
+
+  if (state.user?.role === 'admin') {
+    if ((eventType === 'INSERT' || eventType === 'UPDATE') && nextRow?.id) {
+      state.membersMap.set(nextRow.id, nextRow);
+      syncMembersArrayAndRender();
+    } else if (eventType === 'DELETE' && prevRow?.id) {
+      state.membersMap.delete(prevRow.id);
+      syncMembersArrayAndRender();
+    }
+  }
+}
+
+// ============================================================================
+// UI Notifications & Modal Helpers
+// ============================================================================
 function showToast(message, type = 'info') {
   const container = document.getElementById('toast-container');
   if (!container) return;
@@ -356,44 +445,51 @@ function showToast(message, type = 'info') {
   }, 3400);
 }
 
-// ============================================================================
-// Authentication, Email Registration & Reliable Logout (Local Static Mode)
-// ============================================================================
-function checkAuth() {
-  const token = localStorage.getItem(TOKEN_STORAGE_KEY);
-  state.token = token;
-  if (token) {
-    const userId = parseInt(token.split(':')[0], 10);
-    const users = loadUsersStore();
-    const found = users.find(u => u.id === userId && u.status === 'active');
-    if (found) {
-      state.user = sanitizeUser(found);
-      updateAuthUI(state.user);
-      if (state.user.role === 'admin') {
-        fetchAdminMembers();
-      }
-      fetchSeminars();
-      return;
-    }
-  }
-  clearClientAuthState();
-  updateAuthUI(null);
-  fetchSeminars();
-}
-
 function handleBackdropClick(event, modalId) {
   if (event.target && event.target.id === modalId) {
     document.getElementById(modalId).classList.add('hidden');
   }
 }
 
-function clearClientAuthState() {
-  localStorage.removeItem(TOKEN_STORAGE_KEY);
-  state.token = null;
-  state.user = null;
-  state.members = [];
+function renderAvatarElement(el, user) {
+  if (!el) return;
+  const displayName = user?.name || user?.email?.split('@')[0] || 'Y';
+  const initial = displayName.charAt(0).toUpperCase();
+  const avatarUrl = (user?.avatar_url || '').trim();
+
+  if (avatarUrl && /^https?:\/\//i.test(avatarUrl)) {
+    el.innerHTML = '';
+    const img = document.createElement('img');
+    img.src = avatarUrl;
+    img.alt = displayName;
+    img.referrerPolicy = 'no-referrer';
+    img.onerror = () => {
+      el.textContent = initial;
+    };
+    el.appendChild(img);
+  } else {
+    el.textContent = initial;
+  }
 }
 
+function applyUserPreferences(profile) {
+  if (!profile || state.appliedUserPrefForId === profile.id) return;
+  state.appliedUserPrefForId = profile.id;
+
+  const prefFilter = profile.preferences?.defaultPeopleFilter;
+  if (prefFilter && ['all', 'founder', 'professor', 'student'].includes(prefFilter)) {
+    const targetBtn = Array.from(document.querySelectorAll('.filter-tab')).find((btn) =>
+      (btn.getAttribute('onclick') || '').includes(`'${prefFilter}'`)
+    );
+    if (targetBtn) {
+      filterPeople(prefFilter, targetBtn);
+    }
+  }
+}
+
+// ============================================================================
+// Authentication: Email Login, Registration & Logout (Supabase Auth)
+// ============================================================================
 function updateAuthUI(user) {
   const loggedOut = document.getElementById('auth-logged-out');
   const loggedIn = document.getElementById('auth-logged-in');
@@ -414,9 +510,8 @@ function updateAuthUI(user) {
     heroLoggedIn.classList.remove('hidden');
 
     const displayName = user.name || user.email.split('@')[0];
-    const initial = displayName.charAt(0).toUpperCase();
 
-    document.getElementById('user-avatar-initial').textContent = initial;
+    renderAvatarElement(document.getElementById('user-avatar-initial'), user);
     document.getElementById('user-display-name').textContent = displayName;
     document.getElementById('mobile-user-name').textContent = `${displayName} · 个人中心`;
     document.getElementById('hero-welcome-btn-text').textContent = `${displayName} · 个人社团名片`;
@@ -508,12 +603,28 @@ function togglePasswordVisibility(inputId, btn) {
   }
 }
 
-function handleLoginSubmit(e) {
+function mapSupabaseAuthError(err) {
+  const msg = (err?.message || '').toLowerCase();
+  if (msg.includes('invalid login credentials')) return '邮箱或密码错误，请核对后重试';
+  if (msg.includes('email not confirmed')) return '该邮箱尚未完成验证，请先查收验证邮件并点击确认链接';
+  if (msg.includes('user already registered')) return '该邮箱已注册社团账号，请直接登录';
+  if (msg.includes('password should be at least')) return '密码长度至少需要 6 位字符';
+  if (msg.includes('rate limit') || msg.includes('too many requests')) return '请求过于频繁，请稍候片刻再试';
+  return err?.message || '操作失败，请稍后重试';
+}
+
+async function handleLoginSubmit(e) {
   e.preventDefault();
   setAuthError('');
 
+  if (!supabase) {
+    setAuthError('尚未配置 Supabase，请先在 static/supabase-config.js 中填入项目配置');
+    return;
+  }
+
   const email = document.getElementById('login-email').value.trim().toLowerCase();
   const password = document.getElementById('login-password').value;
+  const submitBtn = document.getElementById('login-submit-btn');
   const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 
   if (!email || !password) {
@@ -525,37 +636,42 @@ function handleLoginSubmit(e) {
     return;
   }
 
-  const users = loadUsersStore();
-  const found = users.find(u => u.email.toLowerCase() === email);
-  if (!found || found.password_hash !== sha256Hex(password)) {
-    setAuthError('邮箱或密码错误，请核对后重试');
-    return;
-  }
-  if (found.status === 'inactive') {
-    setAuthError('该账号已被停用，请联系社团管理员');
-    return;
-  }
+  submitBtn.disabled = true;
+  submitBtn.textContent = '正在登录...';
 
-  const token = `${found.id}:${Date.now()}`;
-  state.token = token;
-  state.user = sanitizeUser(found);
-  localStorage.setItem(TOKEN_STORAGE_KEY, token);
+  try {
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) {
+      setAuthError(mapSupabaseAuthError(error));
+      return;
+    }
 
-  document.getElementById('login-form').reset();
-  updateAuthUI(state.user);
-  closeAuthModal();
-  showToast(`欢迎回来，${state.user.name}！`, 'success');
+    const profile = await fetchUserProfileWithRetry(data.user.id);
+    if (!profile || profile.status !== 'active') {
+      await supabase.auth.signOut();
+      setAuthError('该账号已被停用或移除，请联系社团管理员');
+      return;
+    }
 
-  fetchSeminars();
-  fetchStats();
-  if (state.user.role === 'admin') {
-    fetchAdminMembers();
+    document.getElementById('login-form').reset();
+    closeAuthModal();
+    showToast(`欢迎回来，${profile.name}！`, 'success');
+  } catch (err) {
+    setAuthError('网络连接异常，请检查网络或 Supabase 配置后重试');
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = '立即登录';
   }
 }
 
-function handleRegisterSubmit(e) {
+async function handleRegisterSubmit(e) {
   e.preventDefault();
   setAuthError('');
+
+  if (!supabase) {
+    setAuthError('尚未配置 Supabase，请先在 static/supabase-config.js 中填入项目配置');
+    return;
+  }
 
   const email = document.getElementById('reg-email').value.trim().toLowerCase();
   const name = document.getElementById('reg-name').value.trim();
@@ -563,6 +679,7 @@ function handleRegisterSubmit(e) {
   const academic_interest = document.getElementById('reg-interest').value.trim() || '线性代数与学术研讨';
   const password = document.getElementById('reg-password').value;
   const confirm_password = document.getElementById('reg-confirm-password').value;
+  const submitBtn = document.getElementById('register-submit-btn');
 
   const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
   if (!emailPattern.test(email)) {
@@ -586,49 +703,71 @@ function handleRegisterSubmit(e) {
     return;
   }
 
-  const users = loadUsersStore();
-  if (users.some(u => u.email.toLowerCase() === email)) {
-    setAuthError('该邮箱已注册社团账号，请直接登录');
-    return;
+  submitBtn.disabled = true;
+  submitBtn.textContent = '正在创建云端账号...';
+
+  try {
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        emailRedirectTo: getAuthRedirectUrl(),
+        data: {
+          name,
+          affiliation,
+          academic_interest
+        }
+      }
+    });
+
+    if (error) {
+      setAuthError(mapSupabaseAuthError(error));
+      return;
+    }
+
+    // Supabase returns empty identities array if the email is already registered (when anti-enumeration is on)
+    if (data?.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+      setAuthError('该邮箱已注册社团账号，请直接登录');
+      return;
+    }
+
+    document.getElementById('register-form').reset();
+    closeAuthModal();
+
+    if (data?.session) {
+      showToast(`注册成功！欢迎 ${name} 加入 Y性代数·不止Y数！`, 'success');
+    } else {
+      showToast('注册成功！请查收确认邮件，点击验证链接后即可登录。', 'info');
+    }
+  } catch (err) {
+    setAuthError('网络连接异常，请稍后重试');
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = '完成邮箱注册并加入社团';
   }
-
-  const nextId = users.reduce((maxId, u) => Math.max(maxId, u.id || 0), 0) + 1;
-  const newUser = {
-    id: nextId,
-    email,
-    password_hash: sha256Hex(password),
-    name,
-    role: 'member',
-    academic_interest,
-    affiliation,
-    bio: '致力于学术研讨与交流，推动集体共同进步。',
-    status: 'active',
-    created_at: formatNowStr()
-  };
-
-  users.push(newUser);
-  saveUsersStore(users);
-
-  const token = `${newUser.id}:${Date.now()}`;
-  state.token = token;
-  state.user = sanitizeUser(newUser);
-  localStorage.setItem(TOKEN_STORAGE_KEY, token);
-
-  document.getElementById('register-form').reset();
-  updateAuthUI(state.user);
-  closeAuthModal();
-  showToast(`注册成功！欢迎 ${name} 加入 Y性代数·不止Y数！`, 'success');
-
-  fetchSeminars();
-  fetchStats();
 }
 
-function handleLogout() {
-  clearClientAuthState();
+async function handleLogout() {
   closeProfileModal();
   closeAddMemberModal();
+
+  if (supabase) {
+    try {
+      await supabase.auth.signOut();
+    } catch (err) {
+      // Force local cleanup even if network drops
+    }
+  }
+
+  state.session = null;
+  state.user = null;
+  state.rsvpSeminarIds.clear();
+  state.membersMap.clear();
+  state.members = [];
+  state.appliedUserPrefForId = null;
   updateAuthUI(null);
-  fetchSeminars();
+  renderSeminarsFromMap();
+
   if (window.location.hash === '#admin-panel') {
     history.replaceState(null, '', window.location.pathname);
   }
@@ -642,18 +781,14 @@ function openAdminLoginShortcut() {
     return;
   }
   openAuthModal('login');
-  const emailInput = document.getElementById('login-email');
-  if (emailInput && !emailInput.value) {
-    emailInput.value = 'admin@yxingdaishu.org';
-  }
   setTimeout(() => {
-    const pwd = document.getElementById('login-password');
-    if (pwd) pwd.focus();
+    const emailInput = document.getElementById('login-email');
+    if (emailInput) emailInput.focus();
   }, 80);
 }
 
 // ============================================================================
-// User Profile Modal
+// User Profile Modal (Cloud Profiles + Preferences + Password Update)
 // ============================================================================
 function openProfileModal() {
   if (!state.user) {
@@ -661,13 +796,16 @@ function openProfileModal() {
     return;
   }
   const u = state.user;
-  document.getElementById('profile-modal-avatar').textContent = (u.name || u.email).charAt(0).toUpperCase();
+  renderAvatarElement(document.getElementById('profile-modal-avatar'), u);
   document.getElementById('profile-modal-title').textContent = `${u.name} 的社团名片`;
   document.getElementById('profile-modal-email').textContent = `${u.email} · ${u.role === 'admin' ? '信息库管理员' : '认证研讨成员'}`;
 
   document.getElementById('prof-name').value = u.name || '';
   document.getElementById('prof-affiliation').value = u.affiliation || '';
   document.getElementById('prof-interest').value = u.academic_interest || '';
+  document.getElementById('prof-avatar-url').value = u.avatar_url || '';
+  document.getElementById('prof-pref-filter').value = u.preferences?.defaultPeopleFilter || 'all';
+  document.getElementById('prof-pref-reminder').checked = u.preferences?.seminarReminder !== false;
   document.getElementById('prof-bio').value = u.bio || '';
   document.getElementById('prof-cur-pwd').value = '';
   document.getElementById('prof-new-pwd').value = '';
@@ -679,13 +817,16 @@ function closeProfileModal() {
   document.getElementById('profile-modal').classList.add('hidden');
 }
 
-function handleProfileUpdate(e) {
+async function handleProfileUpdate(e) {
   e.preventDefault();
-  if (!state.user) return;
+  if (!state.user || !supabase) return;
 
   const name = (document.getElementById('prof-name').value || state.user.name).trim();
   const affiliation = document.getElementById('prof-affiliation').value.trim();
   const academic_interest = document.getElementById('prof-interest').value.trim();
+  const avatar_url = document.getElementById('prof-avatar-url').value.trim();
+  const defaultPeopleFilter = document.getElementById('prof-pref-filter').value || 'all';
+  const seminarReminder = Boolean(document.getElementById('prof-pref-reminder').checked);
   const bio = document.getElementById('prof-bio').value.trim();
   const current_password = document.getElementById('prof-cur-pwd').value;
   const new_password = document.getElementById('prof-new-pwd').value;
@@ -694,39 +835,75 @@ function handleProfileUpdate(e) {
     showToast('姓名/代号不能为空且不超过 40 个字符', 'error');
     return;
   }
-
-  const users = loadUsersStore();
-  const idx = users.findIndex(u => u.id === state.user.id);
-  if (idx === -1) {
-    showToast('用户不存在', 'error');
+  if (avatar_url && !/^https?:\/\//i.test(avatar_url)) {
+    showToast('头像链接需以 http:// 或 https:// 开头', 'error');
     return;
   }
 
-  if (new_password) {
-    if (new_password.length < 6) {
-      showToast('新密码长度至少需要 6 位字符', 'error');
+  try {
+    if (new_password) {
+      if (new_password.length < 6) {
+        showToast('新密码长度至少需要 6 位字符', 'error');
+        return;
+      }
+      if (!current_password) {
+        showToast('修改密码前请先输入当前密码进行验证', 'error');
+        return;
+      }
+      const verifier = createEphemeralClient();
+      const { error: verifyErr } = await verifier.auth.signInWithPassword({
+        email: state.user.email,
+        password: current_password
+      });
+      if (verifyErr) {
+        showToast('当前密码验证不正确，无法修改密码', 'error');
+        return;
+      }
+      const { error: pwdErr } = await supabase.auth.updateUser({ password: new_password });
+      if (pwdErr) {
+        showToast(mapSupabaseAuthError(pwdErr), 'error');
+        return;
+      }
+    }
+
+    const nextPreferences = {
+      ...(state.user.preferences || {}),
+      defaultPeopleFilter,
+      seminarReminder
+    };
+
+    const { data, error } = await supabase
+      .from('profiles')
+      .update({
+        name,
+        affiliation,
+        academic_interest,
+        avatar_url,
+        bio,
+        preferences: nextPreferences
+      })
+      .eq('id', state.user.id)
+      .select('*')
+      .single();
+
+    if (error) {
+      showToast(error.message || '保存资料失败', 'error');
       return;
     }
-    if (!current_password || users[idx].password_hash !== sha256Hex(current_password)) {
-      showToast('当前密码验证不正确，无法修改密码', 'error');
-      return;
+
+    state.user = data;
+    state.appliedUserPrefForId = null;
+    updateAuthUI(data);
+    applyUserPreferences(data);
+    closeProfileModal();
+    showToast('个人资料与偏好已同步至云端', 'success');
+
+    if (data.role === 'admin') {
+      state.membersMap.set(data.id, data);
+      syncMembersArrayAndRender();
     }
-    users[idx].password_hash = sha256Hex(new_password);
-  }
-
-  users[idx].name = name;
-  users[idx].affiliation = affiliation;
-  users[idx].academic_interest = academic_interest;
-  users[idx].bio = bio;
-  saveUsersStore(users);
-
-  state.user = sanitizeUser(users[idx]);
-  updateAuthUI(state.user);
-  closeProfileModal();
-  showToast('个人资料已保存更新', 'success');
-
-  if (state.user.role === 'admin') {
-    fetchAdminMembers();
+  } catch (err) {
+    showToast('网络请求异常，请稍后再试', 'error');
   }
 }
 
@@ -742,10 +919,10 @@ function closeMobileMenu() {
 }
 
 function filterPeople(group, btn) {
-  document.querySelectorAll('.filter-tab').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.filter-tab').forEach((b) => b.classList.remove('active'));
   if (btn) btn.classList.add('active');
 
-  document.querySelectorAll('.person-card').forEach(card => {
+  document.querySelectorAll('.person-card').forEach((card) => {
     if (group === 'all' || card.dataset.group === group) {
       card.classList.remove('hidden');
     } else {
@@ -772,26 +949,72 @@ function closePosterModal() {
 }
 
 // ============================================================================
-// Stats & Seminars (Static Built-in Data + LocalStorage RSVP Toggle)
+// Cloud Stats & Seminars (Supabase PostgreSQL + Realtime RSVP Sync)
 // ============================================================================
-function fetchStats() {
-  const users = loadUsersStore();
-  const elTotal = document.getElementById('stat-total-users');
-  if (elTotal) elTotal.textContent = `${users.length}`;
+async function fetchStats() {
+  if (!supabase) return;
+  try {
+    const { data, error } = await supabase.rpc('get_club_stats');
+    if (!error && data && typeof data.total_users === 'number') {
+      const elTotal = document.getElementById('stat-total-users');
+      if (elTotal) elTotal.textContent = `${data.total_users}`;
+    }
+  } catch (err) {
+    // Keep existing stat text on transient failure
+  }
 }
 
-function fetchSeminars() {
-  const rawSeminars = loadSeminarsStore();
-  const currentUserId = state.user ? state.user.id : null;
-  state.seminars = rawSeminars.map(s => {
-    const rsvpIds = Array.isArray(s.rsvp_user_ids) ? s.rsvp_user_ids : [];
-    return {
+async function fetchSeminars() {
+  if (!supabase) return;
+  try {
+    const { data: seminarRows, error: semErr } = await supabase
+      .from('seminars')
+      .select('*')
+      .order('id', { ascending: true });
+
+    if (semErr) {
+      renderSeminarsError('研讨排期加载失败，请确认已执行 supabase_setup.sql 并刷新重试。');
+      return;
+    }
+
+    state.seminarsMap.clear();
+    (seminarRows || []).forEach((row) => {
+      state.seminarsMap.set(Number(row.id), row);
+    });
+
+    state.rsvpSeminarIds.clear();
+    if (state.user) {
+      const { data: myRsvps, error: rsvpErr } = await supabase
+        .from('seminar_rsvps')
+        .select('seminar_id')
+        .eq('user_id', state.user.id);
+
+      if (!rsvpErr && Array.isArray(myRsvps)) {
+        myRsvps.forEach((r) => state.rsvpSeminarIds.add(Number(r.seminar_id)));
+      }
+    }
+
+    renderSeminarsFromMap();
+  } catch (err) {
+    renderSeminarsError('网络连接异常，暂时无法拉取云端研讨排期。');
+  }
+}
+
+function renderSeminarsError(message) {
+  const container = document.getElementById('seminars-container');
+  if (!container) return;
+  container.innerHTML = `<div class="card" style="text-align:center;color:var(--text-muted);">${escapeHtml(message)}</div>`;
+}
+
+function renderSeminarsFromMap() {
+  const seminars = Array.from(state.seminarsMap.values())
+    .sort((a, b) => Number(a.id) - Number(b.id))
+    .map((s) => ({
       ...s,
-      rsvp_count: rsvpIds.length,
-      is_rsvped: currentUserId ? rsvpIds.includes(currentUserId) : false
-    };
-  });
-  renderSeminars(state.seminars);
+      rsvp_count: Number(s.rsvp_count || 0),
+      is_rsvped: state.rsvpSeminarIds.has(Number(s.id))
+    }));
+  renderSeminars(seminars);
 }
 
 function renderSeminars(seminars) {
@@ -803,14 +1026,15 @@ function renderSeminars(seminars) {
     return;
   }
 
-  container.innerHTML = seminars.map(s => {
+  container.innerHTML = seminars.map((s) => {
     const tagsHtml = (s.tags || '')
       .split(',')
       .filter(Boolean)
-      .map(t => `<span class="mini-tag">${escapeHtml(t.trim())}</span>`)
+      .map((t) => `<span class="mini-tag">${escapeHtml(t.trim())}</span>`)
       .join('');
 
     const booked = Boolean(s.is_rsvped);
+    const pending = state.pendingRsvpIds.has(Number(s.id));
     const btnClass = booked ? 'btn btn-secondary btn-sm' : 'btn btn-primary btn-sm';
     const btnIcon = booked ? 'fa-check' : 'fa-calendar-plus';
     const btnText = booked ? `已预约 (${s.rsvp_count || 1})` : `预约席位${s.rsvp_count ? ` (${s.rsvp_count})` : ''}`;
@@ -830,7 +1054,7 @@ function renderSeminars(seminars) {
           </div>
         </div>
         <div style="flex-shrink:0;">
-          <button type="button" onclick="toggleSeminarRsvp(${s.id})" class="${btnClass}">
+          <button type="button" onclick="toggleSeminarRsvp(${Number(s.id)})" class="${btnClass}" ${pending ? 'disabled' : ''}>
             <i class="fa-solid ${btnIcon}"></i>
             <span>${btnText}</span>
           </button>
@@ -840,47 +1064,112 @@ function renderSeminars(seminars) {
   }).join('');
 }
 
-function toggleSeminarRsvp(seminarId) {
+async function toggleSeminarRsvp(seminarId) {
+  const id = Number(seminarId);
+  if (!supabase) {
+    showToast('请先完成 Supabase 配置后再预约席位', 'info');
+    return;
+  }
   if (!state.user) {
     showToast('请先登录或通过邮箱注册账号后再预约研讨席位', 'info');
     openAuthModal('login');
     return;
   }
+  if (state.pendingRsvpIds.has(id)) return;
 
-  const seminars = loadSeminarsStore();
-  const idx = seminars.findIndex(s => s.id === seminarId);
-  if (idx === -1) {
+  const seminar = state.seminarsMap.get(id);
+  if (!seminar) {
     showToast('未找到该场学术研讨', 'error');
     return;
   }
 
-  const rsvpIds = Array.isArray(seminars[idx].rsvp_user_ids) ? [...seminars[idx].rsvp_user_ids] : [];
-  const existingPos = rsvpIds.indexOf(state.user.id);
-  if (existingPos >= 0) {
-    rsvpIds.splice(existingPos, 1);
-    seminars[idx].rsvp_user_ids = rsvpIds;
-    saveSeminarsStore(seminars);
-    showToast(`已取消预约：${seminars[idx].title}`, 'info');
-  } else {
-    rsvpIds.push(state.user.id);
-    seminars[idx].rsvp_user_ids = rsvpIds;
-    saveSeminarsStore(seminars);
-    showToast(`预约成功！已为您 (${state.user.email}) 保留席位`, 'success');
+  state.pendingRsvpIds.add(id);
+  renderSeminarsFromMap();
+
+  try {
+    const alreadyBooked = state.rsvpSeminarIds.has(id);
+    if (alreadyBooked) {
+      const { error } = await supabase
+        .from('seminar_rsvps')
+        .delete()
+        .eq('seminar_id', id)
+        .eq('user_id', state.user.id);
+
+      if (error) {
+        showToast(error.message || '取消预约失败', 'error');
+        return;
+      }
+      state.rsvpSeminarIds.delete(id);
+      showToast(`已取消预约：${seminar.title}`, 'info');
+    } else {
+      const { error } = await supabase
+        .from('seminar_rsvps')
+        .insert({ seminar_id: id, user_id: state.user.id });
+
+      // 23505 = unique_violation (already reserved from another device)
+      if (error && error.code !== '23505') {
+        showToast(error.message || '预约失败', 'error');
+        return;
+      }
+      state.rsvpSeminarIds.add(id);
+      showToast(`预约成功！已为您 (${state.user.email}) 保留席位`, 'success');
+    }
+
+    // Re-read authoritative seminar row so count is exact even if realtime lags
+    const { data: refreshed } = await supabase
+      .from('seminars')
+      .select('*')
+      .eq('id', id)
+      .maybeSingle();
+    if (refreshed) {
+      state.seminarsMap.set(id, refreshed);
+    }
+  } catch (err) {
+    showToast('网络请求失败，请稍后重试', 'error');
+  } finally {
+    state.pendingRsvpIds.delete(id);
+    renderSeminarsFromMap();
   }
-  fetchSeminars();
 }
 
 // ============================================================================
-// Admin Member Management (Local Static Mode)
+// Admin Member Management (RLS-Protected Supabase Cloud Console)
 // ============================================================================
-function fetchAdminMembers() {
-  if (!state.user || state.user.role !== 'admin') return;
+async function fetchAdminMembers() {
+  if (!supabase || !state.user || state.user.role !== 'admin') return;
 
-  const users = loadUsersStore()
-    .map(sanitizeUser)
-    .sort((a, b) => (b.id || 0) - (a.id || 0));
-  state.members = users;
+  try {
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      showToast('读取云端成员信息库失败：' + error.message, 'error');
+      return;
+    }
+
+    state.membersMap.clear();
+    (data || []).forEach((m) => state.membersMap.set(m.id, m));
+    syncMembersArrayAndRender();
+  } catch (err) {
+    showToast('读取云端成员信息库失败', 'error');
+  }
+}
+
+function syncMembersArrayAndRender() {
+  state.members = Array.from(state.membersMap.values()).sort((a, b) =>
+    String(b.created_at || '').localeCompare(String(a.created_at || ''))
+  );
   filterMembersTable();
+}
+
+function formatTimestamp(iso) {
+  if (!iso) return '-';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return String(iso);
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
 function renderMembersTable(members) {
@@ -898,10 +1187,12 @@ function renderMembersTable(members) {
     return;
   }
 
-  tbody.innerHTML = members.map(m => {
+  tbody.innerHTML = members.map((m) => {
     const isAdmin = m.role === 'admin';
     const isCurrent = state.user && state.user.id === m.id;
     const isActive = m.status === 'active';
+    const shortId = String(m.id || '').slice(0, 8);
+    const safeId = escapeHtml(m.id);
 
     return `
       <tr>
@@ -910,7 +1201,7 @@ function renderMembersTable(members) {
             ${escapeHtml(m.name)}
             ${isCurrent ? '<span class="mini-tag font-mono" style="margin-left:6px;color:var(--accent-cyan-light);">当前账号</span>' : ''}
           </div>
-          <div style="font-size:12px;color:var(--text-muted);">#${m.id} · ${escapeHtml(m.affiliation || '社团成员')}</div>
+          <div style="font-size:12px;color:var(--text-muted);">#${escapeHtml(shortId)} · ${escapeHtml(m.affiliation || '社团成员')}</div>
         </td>
         <td class="font-mono" style="font-size:12.5px;color:#bae6fd;">${escapeHtml(m.email)}</td>
         <td>
@@ -922,17 +1213,17 @@ function renderMembersTable(members) {
         <td style="font-size:12.5px;color:${isActive ? '#34d399' : '#94a3b8'};">
           ${isActive ? '● 正常' : '○ 已停用'}
         </td>
-        <td class="font-mono" style="font-size:12px;color:var(--text-muted);white-space:nowrap;">${escapeHtml(m.created_at || '-')}</td>
+        <td class="font-mono" style="font-size:12px;color:var(--text-muted);white-space:nowrap;">${escapeHtml(formatTimestamp(m.created_at))}</td>
         <td style="text-align:right;white-space:nowrap;">
           ${!isCurrent ? `
             <div class="action-btn-group">
-              <button type="button" class="table-btn" onclick="toggleMemberRole(${m.id}, '${isAdmin ? 'member' : 'admin'}')">
+              <button type="button" class="table-btn" data-member-id="${safeId}" onclick="toggleMemberRole(this.dataset.memberId, '${isAdmin ? 'member' : 'admin'}')">
                 ${isAdmin ? '设为成员' : '设为管理员'}
               </button>
-              <button type="button" class="table-btn" onclick="toggleMemberStatus(${m.id}, '${isActive ? 'inactive' : 'active'}')">
+              <button type="button" class="table-btn" data-member-id="${safeId}" onclick="toggleMemberStatus(this.dataset.memberId, '${isActive ? 'inactive' : 'active'}')">
                 ${isActive ? '停用' : '启用'}
               </button>
-              <button type="button" class="table-btn danger" data-member-name="${escapeHtml(m.name)}" onclick="removeMember(${m.id}, this.dataset.memberName)">
+              <button type="button" class="table-btn danger" data-member-id="${safeId}" data-member-name="${escapeHtml(m.name)}" onclick="removeMember(this.dataset.memberId, this.dataset.memberName)">
                 移除
               </button>
             </div>
@@ -944,7 +1235,7 @@ function renderMembersTable(members) {
 
   footer.innerHTML = `
     <span>当前展示 <strong>${members.length}</strong> / 总计 <strong>${state.members.length}</strong> 位成员</span>
-    <span class="font-mono">同步时间：${new Date().toLocaleTimeString()}</span>
+    <span class="font-mono">云端实时同步：${new Date().toLocaleTimeString()}</span>
   `;
 }
 
@@ -952,10 +1243,10 @@ function filterMembersTable() {
   const query = (document.getElementById('member-search-input')?.value || '').toLowerCase().trim();
   const roleFilter = document.getElementById('member-filter-role')?.value || 'all';
 
-  const filtered = state.members.filter(m => {
+  const filtered = state.members.filter((m) => {
     const matchQuery = !query ||
-      m.email.toLowerCase().includes(query) ||
-      m.name.toLowerCase().includes(query) ||
+      (m.email && m.email.toLowerCase().includes(query)) ||
+      (m.name && m.name.toLowerCase().includes(query)) ||
       (m.affiliation && m.affiliation.toLowerCase().includes(query)) ||
       (m.academic_interest && m.academic_interest.toLowerCase().includes(query));
     const matchRole = roleFilter === 'all' || m.role === roleFilter;
@@ -973,9 +1264,9 @@ function closeAddMemberModal() {
   document.getElementById('add-member-modal').classList.add('hidden');
 }
 
-function handleAdminAddMember(e) {
+async function handleAdminAddMember(e) {
   e.preventDefault();
-  if (!state.user || state.user.role !== 'admin') {
+  if (!supabase || !state.user || state.user.role !== 'admin') {
     showToast('权限不足：需要信息库管理员权限', 'error');
     return;
   }
@@ -997,93 +1288,139 @@ function handleAdminAddMember(e) {
     return;
   }
 
-  const users = loadUsersStore();
-  if (users.some(u => u.email.toLowerCase() === email)) {
-    showToast('该邮箱成员已在信息库中', 'error');
-    return;
-  }
-
   const name = rawName || email.split('@')[0];
-  const nextId = users.reduce((maxId, u) => Math.max(maxId, u.id || 0), 0) + 1;
-  users.push({
-    id: nextId,
-    email,
-    password_hash: sha256Hex(password),
-    name,
-    role,
-    academic_interest,
-    affiliation,
-    bio: '社团学术研讨成员',
-    status: 'active',
-    created_at: formatNowStr()
-  });
-  saveUsersStore(users);
 
-  e.target.reset();
-  document.getElementById('new-member-affiliation').value = '艳系数学类学院';
-  document.getElementById('new-member-pwd').value = 'Member@2026';
-  closeAddMemberModal();
-  showToast(`成功录入成员：${name} (${email})`, 'success');
-  fetchAdminMembers();
-  fetchStats();
+  try {
+    // Use an isolated ephemeral client so signUp never overwrites the admin's active session
+    const ephemeral = createEphemeralClient();
+    const { data, error } = await ephemeral.auth.signUp({
+      email,
+      password,
+      options: {
+        emailRedirectTo: getAuthRedirectUrl(),
+        data: {
+          name,
+          affiliation,
+          academic_interest,
+          bio: '社团学术研讨成员'
+        }
+      }
+    });
+
+    if (error) {
+      showToast(mapSupabaseAuthError(error), 'error');
+      return;
+    }
+
+    if (data?.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+      showToast('该邮箱成员已在信息库中', 'error');
+      return;
+    }
+
+    if (role === 'admin' && data?.user?.id) {
+      await supabase
+        .from('profiles')
+        .update({ role: 'admin' })
+        .eq('id', data.user.id);
+    }
+
+    e.target.reset();
+    document.getElementById('new-member-affiliation').value = '艳系数学类学院';
+    document.getElementById('new-member-pwd').value = 'Member@2026';
+    closeAddMemberModal();
+    showToast(`成功录入成员：${name} (${email})`, 'success');
+    await Promise.all([fetchAdminMembers(), fetchStats()]);
+  } catch (err) {
+    showToast('录入成员失败，请稍后重试', 'error');
+  }
 }
 
-function removeMember(id, name) {
-  if (!state.user || state.user.role !== 'admin') return;
+async function removeMember(id, name) {
+  if (!supabase || !state.user || state.user.role !== 'admin') return;
   if (id === state.user.id) {
     showToast('无法移除当前登录的管理员自身账号', 'error');
     return;
   }
-  if (!confirm(`确定要从社团信息库中移除成员「${name}」吗？`)) return;
+  if (!confirm(`确定要从社团信息库中移除成员「${name}」吗？移除后该账号将无法继续登录。`)) return;
 
-  const users = loadUsersStore();
-  const nextUsers = users.filter(u => u.id !== id);
-  if (nextUsers.length === users.length) {
-    showToast('未找到该成员', 'error');
-    return;
+  try {
+    const { error } = await supabase
+      .from('profiles')
+      .delete()
+      .eq('id', id);
+
+    if (error) {
+      showToast(error.message || '移除失败', 'error');
+      return;
+    }
+
+    state.membersMap.delete(id);
+    syncMembersArrayAndRender();
+    fetchStats();
+    showToast(`已从信息库移除成员：${name}`, 'success');
+  } catch (err) {
+    showToast('网络错误，移除失败', 'error');
   }
-  saveUsersStore(nextUsers);
-  showToast(`已从信息库移除成员：${name}`, 'success');
-  fetchAdminMembers();
-  fetchStats();
 }
 
-function toggleMemberRole(id, newRole) {
-  if (!state.user || state.user.role !== 'admin') return;
+async function toggleMemberRole(id, newRole) {
+  if (!supabase || !state.user || state.user.role !== 'admin') return;
   if (newRole !== 'admin' && newRole !== 'member') return;
   if (id === state.user.id && newRole !== 'admin') {
     showToast('不能取消当前登录账号自身的管理员权限', 'error');
     return;
   }
 
-  const users = loadUsersStore();
-  const target = users.find(u => u.id === id);
-  if (!target) return;
-  target.role = newRole;
-  saveUsersStore(users);
+  try {
+    const { data, error } = await supabase
+      .from('profiles')
+      .update({ role: newRole })
+      .eq('id', id)
+      .select('*')
+      .single();
 
-  const label = newRole === 'admin' ? '管理员' : '研讨成员';
-  showToast(`已更新成员权限为：${label}`, 'success');
-  fetchAdminMembers();
+    if (error) {
+      showToast(error.message || '权限调整失败', 'error');
+      return;
+    }
+
+    state.membersMap.set(data.id, data);
+    syncMembersArrayAndRender();
+    const label = newRole === 'admin' ? '管理员' : '研讨成员';
+    showToast(`已更新成员权限为：${label}`, 'success');
+  } catch (err) {
+    showToast('网络错误，权限调整失败', 'error');
+  }
 }
 
-function toggleMemberStatus(id, newStatus) {
-  if (!state.user || state.user.role !== 'admin') return;
+async function toggleMemberStatus(id, newStatus) {
+  if (!supabase || !state.user || state.user.role !== 'admin') return;
   if (newStatus !== 'active' && newStatus !== 'inactive') return;
   if (id === state.user.id && newStatus !== 'active') {
     showToast('不能停用当前登录的管理员账号', 'error');
     return;
   }
 
-  const users = loadUsersStore();
-  const target = users.find(u => u.id === id);
-  if (!target) return;
-  target.status = newStatus;
-  saveUsersStore(users);
+  try {
+    const { data, error } = await supabase
+      .from('profiles')
+      .update({ status: newStatus })
+      .eq('id', id)
+      .select('*')
+      .single();
 
-  showToast(`账号状态已更新为：${newStatus === 'active' ? '正常' : '已停用'}`, 'success');
-  fetchAdminMembers();
-  fetchStats();
+    if (error) {
+      showToast(error.message || '状态更新失败', 'error');
+      return;
+    }
+
+    state.membersMap.set(data.id, data);
+    syncMembersArrayAndRender();
+    fetchStats();
+    showToast(`账号状态已更新为：${newStatus === 'active' ? '正常' : '已停用'}`, 'success');
+  } catch (err) {
+    showToast('网络错误，状态更新失败', 'error');
+  }
 }
 
 function exportMembersCSV() {
@@ -1093,9 +1430,18 @@ function exportMembersCSV() {
   }
 
   let csv = '\uFEFFID,电子邮箱,成员姓名,角色权限,所属机构,研讨方向,账号状态,加入时间\n';
-  state.members.forEach(m => {
+  state.members.forEach((m) => {
     const esc = (v) => `"${String(v || '').replace(/"/g, '""')}"`;
-    csv += [m.id, m.email, m.name, m.role, m.affiliation, m.academic_interest, m.status, m.created_at].map(esc).join(',') + '\n';
+    csv += [
+      m.id,
+      m.email,
+      m.name,
+      m.role,
+      m.affiliation,
+      m.academic_interest,
+      m.status,
+      formatTimestamp(m.created_at)
+    ].map(esc).join(',') + '\n';
   });
 
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -1213,7 +1559,7 @@ function initLabCanvas() {
     drawVector(ctx, cx, cy, cx + b * scale, cy - d * scale, '#10b981', `A·ĵ (${b.toFixed(1)}, ${d.toFixed(1)})`);
   }
 
-  [pA, pB, pC, pD].forEach(el => el.addEventListener('input', renderLab));
+  [pA, pB, pC, pD].forEach((el) => el.addEventListener('input', renderLab));
   renderLab();
 }
 
@@ -1266,3 +1612,38 @@ function escapeHtml(str) {
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#039;');
 }
+
+// ============================================================================
+// Expose Handlers to Window for Inline HTML Attributes (ES Module Compatibility)
+// ============================================================================
+Object.assign(window, {
+  handleBackdropClick,
+  openAuthModal,
+  closeAuthModal,
+  switchAuthTab,
+  togglePasswordVisibility,
+  handleLoginSubmit,
+  handleRegisterSubmit,
+  handleLogout,
+  openAdminLoginShortcut,
+  openProfileModal,
+  closeProfileModal,
+  handleProfileUpdate,
+  toggleMobileMenu,
+  closeMobileMenu,
+  filterPeople,
+  toggleMoreLiterature,
+  openPosterModal,
+  closePosterModal,
+  toggleSeminarRsvp,
+  fetchAdminMembers,
+  filterMembersTable,
+  openAddMemberModal,
+  closeAddMemberModal,
+  handleAdminAddMember,
+  removeMember,
+  toggleMemberRole,
+  toggleMemberStatus,
+  exportMembersCSV,
+  setLabPreset
+});

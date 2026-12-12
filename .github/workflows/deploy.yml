@@ -25,6 +25,31 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Inject Supabase public config from GitHub Secrets (optional)
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          if [ -n "$SUPABASE_URL" ] && [ -n "$SUPABASE_ANON_KEY" ]; then
+            node -e '
+              const fs = require("fs");
+              const url = (process.env.SUPABASE_URL || "").trim();
+              const key = (process.env.SUPABASE_ANON_KEY || "").trim();
+              if (/^sb_secret_/i.test(key) || /service_role/i.test(key)) {
+                console.error("SECURITY ERROR: Refusing to bundle service_role/secret key into frontend.");
+                process.exit(1);
+              }
+              const filePath = "static/supabase-config.js";
+              let content = fs.readFileSync(filePath, "utf8");
+              content = content.replace(/url:\s*["\x27][^"\x27]*["\x27]/, "url: " + JSON.stringify(url));
+              content = content.replace(/anonKey:\s*["\x27][^"\x27]*["\x27]/, "anonKey: " + JSON.stringify(key));
+              fs.writeFileSync(filePath, content, "utf8");
+              console.log("Injected SUPABASE_URL and SUPABASE_ANON_KEY into static/supabase-config.js");
+            '
+          else
+            echo "GitHub Secrets SUPABASE_URL / SUPABASE_ANON_KEY not set; keeping static/supabase-config.js as committed."
+          fi
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
 

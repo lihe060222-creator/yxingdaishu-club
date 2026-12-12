@@ -29,6 +29,12 @@
     </div>
   </div>
 
+  <!-- Supabase Configuration Notice (Visible only before credentials are set) -->
+  <div id="supabase-config-banner" class="config-banner hidden" role="status">
+    <i class="fa-solid fa-plug-circle-exclamation"></i>
+    <span>尚未配置 Supabase 连接信息：请在 <code>static/supabase-config.js</code> 或 GitHub Secrets 中填入 <code>SUPABASE_URL</code> 与 <code>SUPABASE_ANON_KEY</code> 后即可启用云端登录与多端实时同步。</span>
+  </div>
+
   <!-- Sticky Navigation Header -->
   <header class="site-header">
     <div class="container header-inner">
@@ -546,7 +552,7 @@
             </div>
           </div>
 
-          <!-- Right: Seminars List (Dynamic from /api/seminars) -->
+          <!-- Right: Seminars List (Synced via Supabase Realtime) -->
           <div id="seminars-container" class="seminar-stack">
             <div class="card" style="text-align:center;color:var(--text-muted);">正在加载近期研讨排期...</div>
           </div>
@@ -929,6 +935,27 @@
           <input type="text" id="prof-interest" class="form-input" maxlength="80">
         </div>
 
+        <div class="form-row-2">
+          <div>
+            <label class="form-label" for="prof-avatar-url">个人头像链接（选填）</label>
+            <input type="url" id="prof-avatar-url" class="form-input" maxlength="500" placeholder="https://example.com/avatar.png">
+          </div>
+          <div>
+            <label class="form-label" for="prof-pref-filter">默认成员展示偏好</label>
+            <select id="prof-pref-filter" class="form-select">
+              <option value="all">全部成员</option>
+              <option value="founder">联合创始人</option>
+              <option value="professor">主讲教授团</option>
+              <option value="student">优秀学子与新生</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="pref-checkbox-row" for="prof-pref-reminder">
+          <input type="checkbox" id="prof-pref-reminder" checked>
+          <span>开启研讨排期实时变更通知（多端云端同步偏好）</span>
+        </label>
+
         <div>
           <label class="form-label" for="prof-bio">个人简介</label>
           <textarea id="prof-bio" rows="2" class="form-textarea" maxlength="240"></textarea>
@@ -1031,6 +1058,6 @@
   <!-- Toast Container -->
   <div id="toast-container" class="toast-container"></div>
 
-  <script src="./app.js"></script>
+  <script type="module" src="./app.js"></script>
 </body>
 </html>
